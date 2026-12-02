@@ -1,0 +1,187 @@
+{
+  "rows": [
+    {
+      "train_frac": 0.25,
+      "n_seeds": 3,
+      "n_train_games_mean": 917.0,
+      "best_steps": [
+        9600,
+        12000,
+        6000
+      ],
+      "best_epochs": [
+        640.0,
+        800.0,
+        400.0
+      ],
+      "steps_run": [
+        12000,
+        12000,
+        10800
+      ],
+      "val_full_top1_mean": 22.62,
+      "val_full_top1_std": 3.24,
+      "val_full_top3_mean": 41.47,
+      "val_full_top3_std": 5.04,
+      "val_full_top5_mean": 52.83,
+      "val_full_top5_std": 5.22,
+      "val_causal_top1_mean": 12.45,
+      "val_causal_top1_std": 0.84,
+      "val_causal_top3_mean": 27.39,
+      "val_causal_top3_std": 1.47,
+      "val_causal_top5_mean": 37.9,
+      "val_causal_top5_std": 2.43,
+      "test_full_top1_mean": 22.86,
+      "test_full_top1_std": 2.84,
+      "test_full_top3_mean": 41.58,
+      "test_full_top3_std": 4.72,
+      "test_full_top5_mean": 52.93,
+      "test_full_top5_std": 4.55,
+      "test_causal_top1_mean": 12.21,
+      "test_causal_top1_std": 0.54,
+      "test_causal_top3_mean": 27.26,
+      "test_causal_top3_std": 1.16,
+      "test_causal_top5_mean": 37.66,
+      "test_causal_top5_std": 1.53
+    },
+    {
+      "train_frac": 0.5,
+      "n_seeds": 3,
+      "n_train_games_mean": 1843.0,
+      "best_steps": [
+        10200,
+        10800,
+        11400
+      ],
+      "best_epochs": [
+        351.7,
+        372.4,
+        393.1
+      ],
+      "steps_run": [
+        12000,
+        12000,
+        12000
+      ],
+      "val_full_top1_mean": 28.25,
+      "val_full_top1_std": 0.58,
+      "val_full_top3_mean": 50.06,
+      "val_full_top3_std": 0.41,
+      "val_full_top5_mean": 61.73,
+      "val_full_top5_std": 0.4,
+      "val_causal_top1_mean": 15.01,
+      "val_causal_top1_std": 0.14,
+      "val_causal_top3_mean": 32.3,
+      "val_causal_top3_std": 0.28,
+      "val_causal_top5_mean": 43.28,
+      "val_causal_top5_std": 0.41,
+      "test_full_top1_mean": 28.75,
+      "test_full_top1_std": 0.04,
+      "test_full_top3_mean": 49.82,
+      "test_full_top3_std": 0.41,
+      "test_full_top5_mean": 61.86,
+      "test_full_top5_std": 0.18,
+      "test_causal_top1_mean": 14.73,
+      "test_causal_top1_std": 0.2,
+      "test_causal_top3_mean": 31.84,
+      "test_causal_top3_std": 0.23,
+      "test_causal_top5_mean": 43.65,
+      "test_causal_top5_std": 0.06
+    },
+    {
+      "train_frac": 0.75,
+      "n_seeds": 3,
+      "n_train_games_mean": 2783.0,
+      "best_steps": [
+        10800,
+        11400,
+        10200
+      ],
+      "best_epochs": [
+        245.5,
+        259.1,
+        231.8
+      ],
+      "steps_run": [
+        12000,
+        12000,
+        12000
+      ],
+      "val_full_top1_mean": 30.25,
+      "val_full_top1_std": 0.62,
+      "val_full_top3_mean": 52.38,
+      "val_full_top3_std": 0.42,
+      "val_full_top5_mean": 64.22,
+      "val_full_top5_std": 0.45,
+      "val_causal_top1_mean": 15.76,
+      "val_causal_top1_std": 0.31,
+      "val_causal_top3_mean": 33.69,
+      "val_causal_top3_std": 0.35,
+      "val_causal_top5_mean": 45.71,
+      "val_causal_top5_std": 0.22,
+      "test_full_top1_mean": 30.07,
+      "test_full_top1_std": 0.1,
+      "test_full_top3_mean": 51.92,
+      "test_full_top3_std": 0.28,
+      "test_full_top5_mean": 63.72,
+      "test_full_top5_std": 0.17,
+      "test_causal_top1_mean": 15.37,
+      "test_causal_top1_std": 0.17,
+      "test_causal_top3_mean": 32.97,
+      "test_causal_top3_std": 0.16,
+      "test_causal_top5_mean": 45.32,
+      "test_causal_top5_std": 0.23
+    },
+    {
+      "train_frac": 1.0,
+      "n_seeds": 3,
+      "n_train_games_mean": 3713.0,
+      "best_steps": [
+        12000,
+        12000,
+        10800
+      ],
+      "best_epochs": [
+        203.4,
+        203.4,
+        183.1
+      ],
+      "steps_run": [
+        12000,
+        12000,
+        12000
+      ],
+      "val_full_top1_mean": 27.08,
+      "val_full_top1_std": 0.31,
+      "val_full_top3_mean": 48.26,
+      "val_full_top3_std": 0.35,
+      "val_full_top5_mean": 60.44,
+      "val_full_top5_std": 0.46,
+      "val_causal_top1_mean": 14.72,
+      "val_causal_top1_std": 0.35,
+      "val_causal_top3_mean": 31.38,
+      "val_causal_top3_std": 0.09,
+      "val_causal_top5_mean": 43.09,
+      "val_causal_top5_std": 0.14,
+      "test_full_top1_mean": 27.13,
+      "test_full_top1_std": 0.57,
+      "test_full_top3_mean": 48.22,
+      "test_full_top3_std": 0.53,
+      "test_full_top5_mean": 60.53,
+      "test_full_top5_std": 0.33,
+      "test_causal_top1_mean": 14.54,
+      "test_causal_top1_std": 0.07,
+      "test_causal_top3_mean": 31.39,
+      "test_causal_top3_std": 0.39,
+      "test_causal_top5_mean": 43.0,
+      "test_causal_top5_std": 0.27
+    }
+  ],
+  "late_peak_flags": [
+    "25% seed 2: peaked at step 12000 of 12000",
+    "50% seed 3: peaked at step 11400 of 12000",
+    "75% seed 2: peaked at step 11400 of 12000",
+    "100% seed 1: peaked at step 12000 of 12000",
+    "100% seed 2: peaked at step 12000 of 12000"
+  ]
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draft Recommender</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Draft Recommender <span class="sub">pro League of Legends · live-draft model</span></div>
+    <div class="series-info" id="seriesInfo"></div>
+    <div class="top-actions">
+      <select id="replayPick" title="Replay a real series the model never trained on">
+        <option value="">Replay a Worlds 2026 series…</option>
+      </select>
+      <label class="toggle"><input type="checkbox" id="fearless" checked> Fearless</label>
+      <button id="resetSeries" class="ghost">New series</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="side blue" id="blueSide">
+      <input class="team-name" id="blueName" spellcheck="false">
+      <div class="side-note">Drafts first: first ban, first pick</div>
+      <div class="bans" id="blueBans"></div>
+      <div class="picks" id="bluePicks"></div>
+    </section>
+
+    <section class="center">
+      <div class="turn" id="turn"></div>
+
+      <div class="replay" id="replayBar" hidden>
+        <div class="replay-head">
+          <span id="replayTitle"></span>
+          <span class="hint">Worlds 2026: never seen in training. Each step shows the model's suggestions, then what the pros played.</span>
+        </div>
+        <div class="replay-row">
+          <button id="rpBack" class="ghost">◀ Back</button>
+          <button id="rpPlay">▶ Play</button>
+          <button id="rpNext" class="ghost">Next ▶</button>
+          <div class="actual" id="rpActual"></div>
+          <div class="tally" id="rpTally"></div>
+          <button id="rpExit" class="ghost">Exit replay</button>
+        </div>
+      </div>
+
+      <div class="suggest">
+        <div class="suggest-head">
+          <span>Model suggestions</span>
+          <span class="hint" id="suggestHint"></span>
+        </div>
+        <div class="suggest-row" id="suggestions"></div>
+      </div>
+
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search champion (Enter picks the first match)" autocomplete="off">
+        <div class="roles" id="roles"></div>
+        <button id="skipBan" class="ghost">Skip ban</button>
+        <button id="undo" class="ghost">Undo</button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="complete" id="complete" hidden>
+        <span>Draft complete.</span>
+        <label class="toggle"><input type="checkbox" id="swapSides"> Swap draft order next game</label>
+        <button id="nextGame">Next game</button>
+      </div>
+    </section>
+
+    <section class="side red" id="redSide">
+      <input class="team-name" id="redName" spellcheck="false">
+      <div class="side-note">Drafts second</div>
+      <div class="bans" id="redBans"></div>
+      <div class="picks" id="redPicks"></div>
+    </section>
+  </main>
+
+  <footer class="history">
+    <div class="history-head">Earlier games <span class="hint" id="lockedCount"></span></div>
+    <div id="history"></div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

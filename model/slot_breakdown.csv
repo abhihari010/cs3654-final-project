@@ -1,0 +1,217 @@
+protocol,unit,model,n,top1,top3,top5
+full,Ban phase 1 (slots 1-6),Frequency,2778,8.71,20.63,30.99
+full,Ban phase 1 (slots 1-6),LogReg full-context (C=0.1),2778,28.55,49.96,61.2
+full,Ban phase 1 (slots 1-6),B bagged ens,2778,34.88,54.57,63.64
+full,Ban phase 1 (slots 1-6),E bagged ens,2778,34.09,53.02,62.2
+full,Pick phase 1 (slots 7-12),Frequency,2778,5.72,13.89,20.52
+full,Pick phase 1 (slots 7-12),LogReg full-context (C=0.1),2778,23.4,42.66,53.64
+full,Pick phase 1 (slots 7-12),B bagged ens,2778,44.35,70.73,82.29
+full,Pick phase 1 (slots 7-12),E bagged ens,2778,42.48,70.12,82.04
+full,Ban phase 2 (slots 13-16),Frequency,1852,4.37,10.37,16.47
+full,Ban phase 2 (slots 13-16),LogReg full-context (C=0.1),1852,9.4,21.49,30.24
+full,Ban phase 2 (slots 13-16),B bagged ens,1852,16.58,34.02,46.27
+full,Ban phase 2 (slots 13-16),E bagged ens,1852,15.66,32.51,44.76
+full,Pick phase 2 (slots 17-20),Frequency,1852,3.78,11.45,17.33
+full,Pick phase 2 (slots 17-20),LogReg full-context (C=0.1),1852,10.58,23.11,31.7
+full,Pick phase 2 (slots 17-20),B bagged ens,1852,23.6,46.71,60.91
+full,Pick phase 2 (slots 17-20),E bagged ens,1852,22.14,46.17,59.5
+full,All bans,Frequency,4630,6.98,16.52,25.18
+full,All bans,LogReg full-context (C=0.1),4630,20.89,38.57,48.81
+full,All bans,B bagged ens,4630,27.56,46.35,56.7
+full,All bans,E bagged ens,4630,26.72,44.82,55.23
+full,All picks,Frequency,4630,4.95,12.92,19.24
+full,All picks,LogReg full-context (C=0.1),4630,18.27,34.84,44.86
+full,All picks,B bagged ens,4630,36.05,61.12,73.74
+full,All picks,E bagged ens,4630,34.34,60.54,73.02
+full,All slots,Frequency,9260,5.96,14.72,22.21
+full,All slots,LogReg full-context (C=0.1),9260,19.58,36.71,46.84
+full,All slots,B bagged ens,9260,31.8,53.74,65.22
+full,All slots,E bagged ens,9260,30.53,52.68,64.13
+full,01 blue_ban1,Frequency,463,11.88,27.43,36.5
+full,01 blue_ban1,LogReg full-context (C=0.1),463,26.35,51.62,63.71
+full,01 blue_ban1,B bagged ens,463,32.83,52.92,61.12
+full,01 blue_ban1,E bagged ens,463,33.05,52.48,61.77
+full,02 red_ban1,Frequency,463,14.04,28.51,39.74
+full,02 red_ban1,LogReg full-context (C=0.1),463,47.3,68.03,78.62
+full,02 red_ban1,B bagged ens,463,56.59,73.65,82.29
+full,02 red_ban1,E bagged ens,463,57.02,73.0,81.43
+full,03 blue_ban2,Frequency,463,5.4,13.17,20.95
+full,03 blue_ban2,LogReg full-context (C=0.1),463,17.49,39.96,52.05
+full,03 blue_ban2,B bagged ens,463,22.03,41.9,55.29
+full,03 blue_ban2,E bagged ens,463,20.73,43.2,52.7
+full,04 red_ban2,Frequency,463,7.78,21.38,34.99
+full,04 red_ban2,LogReg full-context (C=0.1),463,32.18,54.43,65.23
+full,04 red_ban2,B bagged ens,463,40.39,60.91,69.55
+full,04 red_ban2,E bagged ens,463,39.74,59.18,68.25
+full,05 blue_ban3,Frequency,463,9.07,15.33,22.46
+full,05 blue_ban3,LogReg full-context (C=0.1),463,21.38,35.21,45.36
+full,05 blue_ban3,B bagged ens,463,24.84,40.82,47.95
+full,05 blue_ban3,E bagged ens,463,22.46,36.29,45.57
+full,06 red_ban3,Frequency,463,4.1,17.93,31.32
+full,06 red_ban3,LogReg full-context (C=0.1),463,26.57,50.54,62.2
+full,06 red_ban3,B bagged ens,463,32.61,57.24,65.66
+full,06 red_ban3,E bagged ens,463,31.53,54.0,63.5
+full,07 blue_pick1,Frequency,463,9.29,22.89,32.61
+full,07 blue_pick1,LogReg full-context (C=0.1),463,39.96,64.58,72.79
+full,07 blue_pick1,B bagged ens,463,59.61,83.8,93.95
+full,07 blue_pick1,E bagged ens,463,57.24,83.37,92.87
+full,08 red_pick1,Frequency,463,6.26,12.96,20.3
+full,08 red_pick1,LogReg full-context (C=0.1),463,28.29,48.6,58.75
+full,08 red_pick1,B bagged ens,463,48.81,73.43,84.02
+full,08 red_pick1,E bagged ens,463,45.36,73.0,83.8
+full,09 red_pick2,Frequency,463,5.83,15.55,23.11
+full,09 red_pick2,LogReg full-context (C=0.1),463,23.76,46.0,59.4
+full,09 red_pick2,B bagged ens,463,42.76,72.57,83.15
+full,09 red_pick2,E bagged ens,463,39.09,70.63,82.51
+full,10 blue_pick2,Frequency,463,6.26,12.96,18.79
+full,10 blue_pick2,LogReg full-context (C=0.1),463,18.36,36.72,48.6
+full,10 blue_pick2,B bagged ens,463,44.49,69.11,80.99
+full,10 blue_pick2,E bagged ens,463,44.06,69.11,80.13
+full,11 blue_pick3,Frequency,463,3.02,10.58,15.77
+full,11 blue_pick3,LogReg full-context (C=0.1),463,17.93,33.48,46.44
+full,11 blue_pick3,B bagged ens,463,41.9,68.9,82.29
+full,11 blue_pick3,E bagged ens,463,42.33,69.11,79.91
+full,12 red_pick3,Frequency,463,3.67,8.42,12.53
+full,12 red_pick3,LogReg full-context (C=0.1),463,12.1,26.57,35.85
+full,12 red_pick3,B bagged ens,463,28.51,56.59,69.33
+full,12 red_pick3,E bagged ens,463,26.78,55.51,73.0
+full,13 red_ban4,Frequency,463,6.05,11.66,16.85
+full,13 red_ban4,LogReg full-context (C=0.1),463,11.02,23.54,34.56
+full,13 red_ban4,B bagged ens,463,17.71,38.44,48.16
+full,13 red_ban4,E bagged ens,463,17.06,37.15,48.16
+full,14 blue_ban4,Frequency,463,4.1,10.15,16.41
+full,14 blue_ban4,LogReg full-context (C=0.1),463,9.94,22.25,32.18
+full,14 blue_ban4,B bagged ens,463,21.38,38.88,51.4
+full,14 blue_ban4,E bagged ens,463,18.14,36.29,52.27
+full,15 red_ban5,Frequency,463,4.75,11.23,18.36
+full,15 red_ban5,LogReg full-context (C=0.1),463,7.78,20.73,28.29
+full,15 red_ban5,B bagged ens,463,14.04,28.51,42.55
+full,15 red_ban5,E bagged ens,463,12.74,30.24,41.04
+full,16 blue_ban5,Frequency,463,2.59,8.42,14.25
+full,16 blue_ban5,LogReg full-context (C=0.1),463,8.86,19.44,25.92
+full,16 blue_ban5,B bagged ens,463,13.17,30.24,42.98
+full,16 blue_ban5,E bagged ens,463,14.69,26.35,37.58
+full,17 red_pick4,Frequency,463,6.05,14.69,20.73
+full,17 red_pick4,LogReg full-context (C=0.1),463,13.82,28.51,37.15
+full,17 red_pick4,B bagged ens,463,27.65,50.54,65.66
+full,17 red_pick4,E bagged ens,463,24.62,52.48,65.44
+full,18 blue_pick4,Frequency,463,3.24,10.37,16.85
+full,18 blue_pick4,LogReg full-context (C=0.1),463,9.72,23.54,34.13
+full,18 blue_pick4,B bagged ens,463,26.13,51.4,64.79
+full,18 blue_pick4,E bagged ens,463,25.27,51.4,63.93
+full,19 blue_pick5,Frequency,463,3.67,13.39,20.52
+full,19 blue_pick5,LogReg full-context (C=0.1),463,12.74,24.84,34.13
+full,19 blue_pick5,B bagged ens,463,25.49,48.16,64.15
+full,19 blue_pick5,E bagged ens,463,21.38,45.57,58.96
+full,20 red_pick5,Frequency,463,2.16,7.34,11.23
+full,20 red_pick5,LogReg full-context (C=0.1),463,6.05,15.55,21.38
+full,20 red_pick5,B bagged ens,463,15.12,36.72,49.03
+full,20 red_pick5,E bagged ens,463,17.28,35.21,49.68
+causal,Ban phase 1 (slots 1-6),Frequency,2778,8.71,20.63,30.99
+causal,Ban phase 1 (slots 1-6),LogReg past-only (C=0.3),2778,12.99,29.37,41.11
+causal,Ban phase 1 (slots 1-6),B bagged ens,2778,12.53,26.35,35.89
+causal,Ban phase 1 (slots 1-6),E bagged ens,2778,15.12,32.61,44.56
+causal,Pick phase 1 (slots 7-12),Frequency,2778,5.72,13.89,20.52
+causal,Pick phase 1 (slots 7-12),LogReg past-only (C=0.3),2778,11.92,26.96,36.68
+causal,Pick phase 1 (slots 7-12),B bagged ens,2778,12.24,24.66,31.43
+causal,Pick phase 1 (slots 7-12),E bagged ens,2778,19.22,36.97,49.75
+causal,Ban phase 2 (slots 13-16),Frequency,1852,4.37,10.37,16.47
+causal,Ban phase 2 (slots 13-16),LogReg past-only (C=0.3),1852,6.86,17.22,26.51
+causal,Ban phase 2 (slots 13-16),B bagged ens,1852,10.48,25.65,38.01
+causal,Ban phase 2 (slots 13-16),E bagged ens,1852,13.39,29.54,42.76
+causal,Pick phase 2 (slots 17-20),Frequency,1852,3.78,11.45,17.33
+causal,Pick phase 2 (slots 17-20),LogReg past-only (C=0.3),1852,9.45,20.73,30.45
+causal,Pick phase 2 (slots 17-20),B bagged ens,1852,15.66,35.37,48.16
+causal,Pick phase 2 (slots 17-20),E bagged ens,1852,15.17,35.48,48.65
+causal,All bans,Frequency,4630,6.98,16.52,25.18
+causal,All bans,LogReg past-only (C=0.3),4630,10.54,24.51,35.27
+causal,All bans,B bagged ens,4630,11.71,26.07,36.74
+causal,All bans,E bagged ens,4630,14.43,31.38,43.84
+causal,All picks,Frequency,4630,4.95,12.92,19.24
+causal,All picks,LogReg past-only (C=0.3),4630,10.93,24.47,34.19
+causal,All picks,B bagged ens,4630,13.61,28.94,38.12
+causal,All picks,E bagged ens,4630,17.6,36.37,49.31
+causal,All slots,Frequency,9260,5.96,14.72,22.21
+causal,All slots,LogReg past-only (C=0.3),9260,10.73,24.49,34.73
+causal,All slots,B bagged ens,9260,12.66,27.51,37.43
+causal,All slots,E bagged ens,9260,16.02,33.88,46.58
+causal,01 blue_ban1,Frequency,463,11.88,27.43,36.5
+causal,01 blue_ban1,LogReg past-only (C=0.3),463,11.88,27.43,36.5
+causal,01 blue_ban1,B bagged ens,463,0.86,14.69,21.81
+causal,01 blue_ban1,E bagged ens,463,11.88,27.43,36.5
+causal,02 red_ban1,Frequency,463,14.04,28.51,39.74
+causal,02 red_ban1,LogReg past-only (C=0.3),463,16.63,37.58,49.68
+causal,02 red_ban1,B bagged ens,463,18.36,33.91,45.79
+causal,02 red_ban1,E bagged ens,463,19.01,40.82,54.43
+causal,03 blue_ban2,Frequency,463,5.4,13.17,20.95
+causal,03 blue_ban2,LogReg past-only (C=0.3),463,7.99,17.71,28.94
+causal,03 blue_ban2,B bagged ens,463,6.26,15.55,21.81
+causal,03 blue_ban2,E bagged ens,463,8.86,21.81,32.18
+causal,04 red_ban2,Frequency,463,7.78,21.38,34.99
+causal,04 red_ban2,LogReg past-only (C=0.3),463,15.55,35.64,50.54
+causal,04 red_ban2,B bagged ens,463,20.52,34.13,46.65
+causal,04 red_ban2,E bagged ens,463,20.3,41.47,56.59
+causal,05 blue_ban3,Frequency,463,9.07,15.33,22.46
+causal,05 blue_ban3,LogReg past-only (C=0.3),463,8.42,21.17,32.18
+causal,05 blue_ban3,B bagged ens,463,10.37,22.03,29.81
+causal,05 blue_ban3,E bagged ens,463,10.37,22.68,33.05
+causal,06 red_ban3,Frequency,463,4.1,17.93,31.32
+causal,06 red_ban3,LogReg past-only (C=0.3),463,17.49,36.72,48.81
+causal,06 red_ban3,B bagged ens,463,18.79,37.8,49.46
+causal,06 red_ban3,E bagged ens,463,20.3,41.47,54.64
+causal,07 blue_pick1,Frequency,463,9.29,22.89,32.61
+causal,07 blue_pick1,LogReg past-only (C=0.3),463,19.01,41.04,52.27
+causal,07 blue_pick1,B bagged ens,463,12.74,29.59,37.15
+causal,07 blue_pick1,E bagged ens,463,19.87,42.55,55.94
+causal,08 red_pick1,Frequency,463,6.26,12.96,20.3
+causal,08 red_pick1,LogReg past-only (C=0.3),463,12.1,26.78,36.72
+causal,08 red_pick1,B bagged ens,463,8.64,17.93,22.68
+causal,08 red_pick1,E bagged ens,463,13.82,30.02,40.82
+causal,09 red_pick2,Frequency,463,5.83,15.55,23.11
+causal,09 red_pick2,LogReg past-only (C=0.3),463,12.31,30.24,40.6
+causal,09 red_pick2,B bagged ens,463,14.25,26.78,33.69
+causal,09 red_pick2,E bagged ens,463,19.01,35.21,49.24
+causal,10 blue_pick2,Frequency,463,6.26,12.96,18.79
+causal,10 blue_pick2,LogReg past-only (C=0.3),463,9.72,22.25,30.02
+causal,10 blue_pick2,B bagged ens,463,9.5,18.14,26.13
+causal,10 blue_pick2,E bagged ens,463,14.25,29.16,40.39
+causal,11 blue_pick3,Frequency,463,3.02,10.58,15.77
+causal,11 blue_pick3,LogReg past-only (C=0.3),463,12.96,26.35,37.15
+causal,11 blue_pick3,B bagged ens,463,17.28,33.05,39.74
+causal,11 blue_pick3,E bagged ens,463,31.32,50.76,63.28
+causal,12 red_pick3,Frequency,463,3.67,8.42,12.53
+causal,12 red_pick3,LogReg past-only (C=0.3),463,5.4,15.12,23.33
+causal,12 red_pick3,B bagged ens,463,11.02,22.46,29.16
+causal,12 red_pick3,E bagged ens,463,17.06,34.13,48.81
+causal,13 red_ban4,Frequency,463,6.05,11.66,16.85
+causal,13 red_ban4,LogReg past-only (C=0.3),463,6.7,19.01,28.73
+causal,13 red_ban4,B bagged ens,463,9.07,25.27,40.82
+causal,13 red_ban4,E bagged ens,463,14.25,34.56,47.52
+causal,14 blue_ban4,Frequency,463,4.1,10.15,16.41
+causal,14 blue_ban4,LogReg past-only (C=0.3),463,7.13,19.65,28.94
+causal,14 blue_ban4,B bagged ens,463,13.82,30.45,42.76
+causal,14 blue_ban4,E bagged ens,463,15.77,34.56,50.11
+causal,15 red_ban5,Frequency,463,4.75,11.23,18.36
+causal,15 red_ban5,LogReg past-only (C=0.3),463,6.26,15.33,23.97
+causal,15 red_ban5,B bagged ens,463,9.07,21.81,33.69
+causal,15 red_ban5,E bagged ens,463,9.94,24.84,38.44
+causal,16 blue_ban5,Frequency,463,2.59,8.42,14.25
+causal,16 blue_ban5,LogReg past-only (C=0.3),463,7.34,14.9,24.41
+causal,16 blue_ban5,B bagged ens,463,9.94,25.05,34.77
+causal,16 blue_ban5,E bagged ens,463,13.61,24.19,34.99
+causal,17 red_pick4,Frequency,463,6.05,14.69,20.73
+causal,17 red_pick4,LogReg past-only (C=0.3),463,9.07,21.17,32.4
+causal,17 red_pick4,B bagged ens,463,13.39,29.81,40.39
+causal,17 red_pick4,E bagged ens,463,12.53,32.18,44.28
+causal,18 blue_pick4,Frequency,463,3.24,10.37,16.85
+causal,18 blue_pick4,LogReg past-only (C=0.3),463,8.86,20.73,29.59
+causal,18 blue_pick4,B bagged ens,463,10.37,27.43,39.31
+causal,18 blue_pick4,E bagged ens,463,9.94,27.65,40.17
+causal,19 blue_pick5,Frequency,463,3.67,13.39,20.52
+causal,19 blue_pick5,LogReg past-only (C=0.3),463,13.82,23.97,35.42
+causal,19 blue_pick5,B bagged ens,463,23.76,47.52,63.93
+causal,19 blue_pick5,E bagged ens,463,20.95,46.87,60.48
+causal,20 red_pick5,Frequency,463,2.16,7.34,11.23
+causal,20 red_pick5,LogReg past-only (C=0.3),463,6.05,17.06,24.41
+causal,20 red_pick5,B bagged ens,463,15.12,36.72,49.03
+causal,20 red_pick5,E bagged ens,463,17.28,35.21,49.68

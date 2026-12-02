@@ -1,0 +1,47 @@
+{
+  "n_train_games": 3739,
+  "n_params": 589479,
+  "use_context": false,
+  "bootstrap": true,
+  "train_frac": 1.0,
+  "seed": 8,
+  "best_epoch": 72,
+  "epochs_run": 80,
+  "best_step": 4464,
+  "steps_run": 4960,
+  "step_budget": 12400,
+  "steps_per_epoch": 62,
+  "best_val_mean_top1": 0.23705156950672646,
+  "batch_size": 64,
+  "lr": 0.001,
+  "warmup": 3,
+  "init002": true,
+  "preln": true,
+  "masking": "mixed",
+  "mask_k": 3,
+  "locked": true,
+  "locked_file": "locked_v2.npz",
+  "roles": false,
+  "train_seconds": 8058.9,
+  "val_full_context": {
+    "1": 0.3125560538116592,
+    "3": 0.5115470852017937,
+    "5": 0.6214125560538116
+  },
+  "val_causal": {
+    "1": 0.16154708520179373,
+    "3": 0.33778026905829595,
+    "5": 0.4571748878923767
+  },
+  "full_context": {
+    "1": 0.3201943844492441,
+    "3": 0.5123110151187905,
+    "5": 0.6206263498920086
+  },
+  "causal_live_draft": {
+    "1": 0.15712742980561556,
+    "3": 0.3362850971922246,
+    "5": 0.44665226781857453
+  },
+  "n_test_games": 463
+}

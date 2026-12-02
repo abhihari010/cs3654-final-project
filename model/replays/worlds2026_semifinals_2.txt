@@ -1,0 +1,105 @@
+Replay: 2026 Season World Championship/Main Event_Semifinals_2
+Model: phase 7 ensemble (8 members, config E bagged, reads the champions picked in earlier
+games of the series), live-draft protocol: each slot is predicted from the earlier slots of that game
+and the earlier games. Not trained or tuned on this event.
+Columns: actual champion | its rank among the model's legal suggestions (with the fearless filter) |
+top 5 with the filter (* = the actual pick) | how many of the UNFILTERED top 5 were illegal
+(picked earlier in the series).
+
+=== Game 1: T1 (drafts first, red side) vs Bilibili Gaming (blue side), winner Bilibili Gaming, patch 26.20 ===
+Unavailable from earlier games (0): blue team used none; red team used none
+  01 blue ban1  Renata Glasc   #75  | Varus 13%, Poppy 6%, Vi 5%, Nocturne 5%, Yone 4% | 0 illegal
+  02 red ban1   Lulu           #89  | Skarner 12%, Kalista 9%, Vi 9%, Rumble 9%, Orianna 9% | 0 illegal
+  03 blue ban2  Ezreal         #23  | Varus 12%, Jarvan IV 8%, Nocturne 8%, Kalista 5%, Rumble 5% | 0 illegal
+  04 red ban2   Cassiopeia      #8  | Orianna 15%, Rumble 10%, Nocturne 8%, Kalista 7%, Vi 6% | 0 illegal
+  05 blue ban3  Jax            #52  | Jarvan IV 13%, Nocturne 11%, Vi 8%, Olaf 5%, Varus 5% | 0 illegal
+  06 red ban3   Olaf           #10  | Orianna 14%, Vi 12%, Nocturne 12%, Jarvan IV 11%, Rumble 5% | 0 illegal
+  07 blue pick1 Nocturne        #4  | Vi 22%, Orianna 19%, Jarvan IV 15%, *Nocturne 12%, Ryze 4% | 0 illegal
+  08 red pick1  Nautilus       #21  | Vi 17%, Jarvan IV 14%, Orianna 11%, Lucian 8%, Rumble 5% | 0 illegal
+  09 red pick2  Orianna         #6  | Jarvan IV 16%, Vi 9%, Lee Sin 7%, Ryze 7%, Naafiri 6% | 0 illegal
+  10 blue pick2 Locke           #5  | Ryze 12%, Syndra 11%, Lucian 10%, Rumble 9%, *Locke 6% | 0 illegal
+  11 blue pick3 Rumble          #1  | *Rumble 16%, Shen 12%, Jayce 9%, K'Sante 7%, Camille 6% | 0 illegal
+  12 red pick3  K'Sante         #6  | Jarvan IV 20%, Naafiri 11%, Vi 7%, Lee Sin 6%, Jhin 4% | 0 illegal
+  13 red ban4   Alistar        #15  | Lucian 24%, Caitlyn 11%, Seraphine 8%, Jhin 6%, Ziggs 5% | 0 illegal
+  14 blue ban4  Lee Sin         #4  | Jarvan IV 11%, Naafiri 11%, Vi 6%, *Lee Sin 6%, Jhin 5% | 0 illegal
+  15 red ban5   Seraphine       #2  | Lucian 22%, *Seraphine 8%, Caitlyn 8%, Jhin 7%, Bard 5% | 0 illegal
+  16 blue ban5  Jarvan IV       #2  | Naafiri 17%, *Jarvan IV 11%, Vi 10%, Xin Zhao 5%, Jhin 4% | 0 illegal
+  17 red pick4  Naafiri         #1  | *Naafiri 28%, Vi 8%, Xin Zhao 6%, Wukong 6%, Yunara 5% | 0 illegal
+  18 blue pick4 Xayah           #7  | Lucian 18%, Corki 16%, Jhin 13%, Yunara 7%, Ashe 5% | 0 illegal
+  19 blue pick5 Rakan           #1  | *Rakan 79%, Rell 7%, Ryze 2%, Leona 1%, Shen 1% | 0 illegal
+  20 red pick5  Corki           #1  | *Corki 11%, Kai'Sa 8%, Varus 8%, Jhin 7%, Ziggs 6% | 0 illegal
+  Game 1: top-1 4/20 with filter (4 without), top-5 9/20 (9 without)
+
+=== Game 2: T1 (drafts first, blue side) vs Bilibili Gaming (red side), winner T1, patch 26.20 ===
+Unavailable from earlier games (10): blue team used Locke, Nocturne, Rakan, Rumble, Xayah; red team used Corki, K'Sante, Naafiri, Nautilus, Orianna
+  01 blue ban1  Renata Glasc   #57  | Poppy 26%, Ezreal 13%, Vi 7%, Jayce 6%, Akali 4% | 0 illegal
+  02 red ban1   Lulu           #44  | Cassiopeia 47%, Vi 12%, Ezreal 11%, Jayce 6%, Jarvan IV 5% | 0 illegal
+  03 blue ban2  Ezreal          #2  | Vi 10%, *Ezreal 10%, Poppy 9%, Jarvan IV 7%, Cassiopeia 6% | 0 illegal
+  04 red ban2   Cassiopeia      #1  | *Cassiopeia 35%, Vi 16%, Jarvan IV 10%, Jayce 7%, Lucian 6% | 0 illegal
+  05 blue ban3  Jax            #39  | Jarvan IV 14%, Vi 13%, Olaf 7%, Lee Sin 6%, Akali 6% | 0 illegal
+  06 red ban3   Vi              #1  | *Vi 21%, Jarvan IV 16%, Ryze 10%, Lucian 9%, Jayce 7% | 0 illegal
+  07 blue pick1 Olaf            #6  | Jarvan IV 30%, Ryze 21%, Lee Sin 10%, Jayce 8%, Lucian 5% | 0 illegal
+  08 red pick1  Qiyana         #28  | Jarvan IV 21%, Lucian 14%, Ryze 13%, Lee Sin 9%, Camille 5% | 0 illegal
+  09 red pick2  Camille         #3  | Ryze 28%, Syndra 6%, *Camille 6%, Lucian 6%, Jayce 4% | 0 illegal
+  10 blue pick2 Lee Sin         #4  | Jarvan IV 15%, Ryze 15%, Lucian 11%, *Lee Sin 9%, Jayce 5% | 0 illegal
+  11 blue pick3 Jhin           #17  | Ryze 44%, Akali 6%, Syndra 6%, Viktor 3%, Jayce 3% | 1 illegal
+  12 red pick3  Kai'Sa         #21  | Ryze 31%, Akali 9%, Ziggs 9%, Syndra 5%, Jayce 5% | 0 illegal
+  13 red ban4   Taliyah        #21  | Ryze 20%, Akali 8%, Karma 6%, Pyke 6%, Seraphine 5% | 0 illegal
+  14 blue ban4  Galio          #15  | Ryze 21%, Akali 10%, Vayne 10%, Syndra 8%, Jayce 5% | 0 illegal
+  15 red ban5   Annie           #8  | Ryze 25%, Karma 6%, Akali 6%, Syndra 6%, Alistar 5% | 0 illegal
+  16 blue ban5  Shen           #18  | Ryze 26%, Akali 10%, Syndra 7%, Jayce 5%, Ahri 5% | 0 illegal
+  17 red pick4  Alistar        #14  | Ryze 42%, Ahri 5%, Jayce 4%, Syndra 4%, Gnar 4% | 0 illegal
+  18 blue pick4 Poppy          #16  | Ryze 29%, Sylas 5%, Rell 5%, Leona 4%, Viktor 4% | 0 illegal
+  19 blue pick5 Syndra          #6  | Ryze 34%, Sylas 8%, Ahri 7%, Viktor 5%, Twisted Fate 5% | 0 illegal
+  20 red pick5  LeBlanc        #16  | Ryze 15%, Ambessa 8%, Gnar 6%, Ahri 5%, Sylas 5% | 0 illegal
+  Game 2: top-1 2/20 with filter (2 without), top-5 5/20 (5 without)
+
+=== Game 3: Bilibili Gaming (drafts first, blue side) vs T1 (red side), winner Bilibili Gaming, patch 26.20 ===
+Unavailable from earlier games (20): blue team used Alistar, Camille, Corki, K'Sante, Kai'Sa, LeBlanc, Naafiri, Nautilus, Orianna, Qiyana; red team used Jhin, Lee Sin, Locke, Nocturne, Olaf, Poppy, Rakan, Rumble, Syndra, Xayah
+  01 blue ban1  Renata Glasc   #46  | Ezreal 20%, Jayce 19%, Vi 15%, Jarvan IV 5%, Cassiopeia 5% | 1 illegal
+  02 red ban1   Cassiopeia      #1  | *Cassiopeia 57%, Vi 13%, Jayce 10%, Ezreal 7%, Jarvan IV 3% | 0 illegal
+  03 blue ban2  Lulu           #27  | Vi 19%, Ezreal 16%, Jayce 14%, Jarvan IV 7%, Ryze 6% | 0 illegal
+  04 red ban2   Vi              #1  | *Vi 31%, Ezreal 19%, Jayce 18%, Ryze 10%, Lucian 5% | 0 illegal
+  05 blue ban3  Jayce           #2  | Ezreal 15%, *Jayce 15%, Jarvan IV 11%, Ryze 9%, Lucian 6% | 0 illegal
+  06 red ban3   Seraphine       #9  | Ezreal 27%, Lucian 15%, Jarvan IV 14%, Ryze 12%, Bard 4% | 1 illegal
+  07 blue pick1 Ezreal          #2  | Ryze 32%, *Ezreal 28%, Jarvan IV 19%, Lucian 4%, Karma 3% | 1 illegal
+  08 red pick1  Karma           #6  | Ryze 26%, Jarvan IV 20%, Lucian 15%, Kalista 5%, Caitlyn 4% | 0 illegal
+  09 red pick2  Jarvan IV       #1  | *Jarvan IV 24%, Ryze 16%, Caitlyn 15%, Sivir 8%, Pantheon 6% | 1 illegal
+  10 blue pick2 Pantheon        #2  | Ryze 33%, *Pantheon 10%, Bard 9%, Xin Zhao 8%, Skarner 4% | 1 illegal
+  11 blue pick3 Gnar           #11  | Ryze 39%, Bard 12%, Anivia 6%, Neeko 4%, Leona 3% | 1 illegal
+  12 red pick3  Ambessa         #7  | Ryze 30%, Sivir 18%, Caitlyn 8%, Akali 7%, Annie 3% | 1 illegal
+  13 red ban4   Leona          #16  | Ryze 20%, Akali 11%, Twisted Fate 7%, Bard 6%, Sylas 5% | 1 illegal
+  14 blue ban4  Caitlyn         #8  | Akali 17%, Vayne 15%, Ryze 15%, Sivir 8%, Annie 4% | 1 illegal
+  15 red ban5   Bard            #2  | Ryze 13%, *Bard 12%, Akali 8%, Pyke 7%, Sylas 6% | 0 illegal
+  16 blue ban5  Viktor          #6  | Akali 14%, Vayne 14%, Sivir 13%, Ryze 9%, Ziggs 4% | 0 illegal
+  17 red pick4  Sivir           #2  | Ryze 24%, *Sivir 10%, Ahri 5%, Akali 5%, Sylas 4% | 2 illegal
+  18 blue pick4 Nami           #57  | Ryze 25%, Sylas 8%, Ahri 7%, Twisted Fate 6%, Neeko 6% | 0 illegal
+  19 blue pick5 Taliyah         #8  | Ryze 26%, Anivia 7%, Twisted Fate 7%, Annie 6%, Sylas 6% | 0 illegal
+  20 red pick5  Ahri            #3  | Ryze 17%, Sylas 10%, *Ahri 8%, Anivia 8%, Akali 7% | 0 illegal
+  Game 3: top-1 3/20 with filter (3 without), top-5 9/20 (9 without)
+
+=== Game 4: Bilibili Gaming (drafts first, red side) vs T1 (blue side), winner Bilibili Gaming, patch 26.20 ===
+Unavailable from earlier games (30): blue team used Alistar, Camille, Corki, Ezreal, Gnar, K'Sante, Kai'Sa, LeBlanc, Naafiri, Nami, Nautilus, Orianna, Pantheon, Qiyana, Taliyah; red team used Ahri, Ambessa, Jarvan IV, Jhin, Karma, Lee Sin, Locke, Nocturne, Olaf, Poppy, Rakan, Rumble, Sivir, Syndra, Xayah
+  01 blue ban1  Renata Glasc   #40  | Vi 21%, Jayce 14%, Cassiopeia 7%, Lucian 6%, Vayne 6% | 1 illegal
+  02 red ban1   Cassiopeia      #1  | *Cassiopeia 61%, Vi 20%, Jayce 6%, Ryze 3%, Lucian 3% | 0 illegal
+  03 blue ban2  Lulu           #22  | Vi 26%, Ryze 11%, Jayce 10%, Lucian 9%, Akali 4% | 1 illegal
+  04 red ban2   Vi              #1  | *Vi 45%, Ryze 19%, Jayce 15%, Lucian 8%, Caitlyn 2% | 1 illegal
+  05 blue ban3  Anivia         #17  | Ryze 19%, Lucian 13%, Jayce 10%, Akali 6%, Trundle 5% | 1 illegal
+  06 red ban3   Jayce           #3  | Ryze 31%, Lucian 28%, *Jayce 15%, Caitlyn 4%, Seraphine 2% | 1 illegal
+  07 blue pick1 Viktor          #3  | Ryze 69%, Lucian 9%, *Viktor 3%, Kalista 3%, Caitlyn 2% | 2 illegal
+  08 red pick1  Lucian          #2  | Ryze 26%, *Lucian 19%, Kalista 12%, Yunara 6%, Caitlyn 5% | 0 illegal
+  09 red pick2  Milio           #1  | *Milio 88%, Ryze 3%, Xin Zhao 1%, Braum 1%, Skarner 1% | 1 illegal
+  10 blue pick2 Ashe           #15  | Wukong 17%, Skarner 11%, Caitlyn 8%, Trundle 8%, Yunara 7% | 0 illegal
+  11 blue pick3 Seraphine       #1  | *Seraphine 78%, Xin Zhao 4%, Braum 2%, Skarner 2%, Wukong 2% | 0 illegal
+  12 red pick3  Akali           #7  | Ryze 21%, Skarner 9%, Trundle 8%, Twisted Fate 6%, Xin Zhao 5% | 0 illegal
+  13 red ban4   Kindred        #31  | Trundle 16%, Wukong 13%, Xin Zhao 11%, Vayne 9%, Skarner 7% | 0 illegal
+  14 blue ban4  Trundle         #2  | Vayne 17%, *Trundle 12%, Wukong 11%, Xin Zhao 10%, Skarner 9% | 0 illegal
+  15 red ban5   Xin Zhao        #2  | Wukong 22%, *Xin Zhao 14%, Skarner 12%, Vayne 6%, Jax 5% | 1 illegal
+  16 blue ban5  Gragas         #28  | Wukong 17%, Vayne 15%, Skarner 12%, Jax 7%, Renekton 6% | 1 illegal
+  17 red pick4  Wukong          #1  | *Wukong 21%, Skarner 19%, Renekton 6%, Maokai 5%, Aatrox 4% | 2 illegal
+  18 blue pick4 Skarner         #1  | *Skarner 13%, Renekton 9%, Aatrox 8%, Jax 7%, Sejuani 6% | 1 illegal
+  19 blue pick5 Renekton        #1  | *Renekton 24%, Jax 10%, Aatrox 9%, Yorick 8%, Sion 5% | 2 illegal
+  20 red pick5  Vayne           #6  | Gwen 13%, Jax 12%, Zaahen 10%, Yorick 10%, Aatrox 7% | 1 illegal
+  Game 4: top-1 7/20 with filter (7 without), top-5 12/20 (12 without)
+
+Series total (80 slots): top-1 16 (20%) with filter vs 16 (20%) without; top-5 35 (44%) vs 35 (44%).
