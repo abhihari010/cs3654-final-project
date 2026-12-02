@@ -25,6 +25,44 @@ The trained model is included in the repo, so no training is needed. Stop the se
 
 Champion portraits load from Riot's Data Dragon; without internet, initials are shown instead.
 
+## How it works
+
+**1. Data.** Each game is one row of `raw_match_data.csv`: teams, patch, date, series info and the 20 draft actions
+in the order they happen (ban, ban, … pick, pick, …, 6 bans, 6 picks, 4 bans, 4 picks). `preprocess.py` drops one
+exhibition event (4,693 → 4,622 games), merges renamed teams, and turns each draft into 20 IDs from a vocabulary of
+165 champions plus two special tokens: `[NONE]` for a skipped ban and `[MASK]` for a hidden slot. Games are split
+80/10/10 **by series** (1,800 series → 3,713 train / 446 validation / 463 test games), so the model is never
+tested on a game whose series it saw in training.
+
+**2. Model.** A small transformer encoder (4 layers, 128-dimensional, 4 attention heads, about 590K parameters) in
+the style of BERT. Each of the 20 slots is a champion embedding plus a slot-position embedding, so the model
+knows which slot is a ban or a pick and which team makes it. For the final model, the champions picked in earlier
+games of the same series are appended as extra tokens (up to 40), each with an embedding for which of this game's
+two teams picked it; they are inputs only, not predicted. A linear layer on top outputs a probability for every
+champion at every slot.
+
+**3. Training** (`train_mlm.py`). Hidden-slot prediction: some slots are replaced by `[MASK]` and the model learns
+to fill them in (cross-entropy loss on the hidden slots only). With config E's mixed masking, half of the examples
+hide 3 random slots, and the other half hide one slot and everything after it, which is exactly the live-draft
+situation. AdamW (learning rate 1e-3, weight decay 0.01, batch 64), 3 warmup epochs then cosine decay, up to 200
+epochs. After every epoch the model is scored on validation (mean of full-context and live-draft top-1); the best
+epoch is kept, and training stops after 8 epochs without improvement (never before epoch 20). The test set is
+only used once, at the end.
+
+**4. Ensemble.** 8 models are trained the same way, each on a different bootstrap resample of the training series
+(`BOOTSTRAP=1`, seeds 1–8). Their probabilities are averaged, which is more accurate than any single model.
+
+**5. Recommending** (`recommend.py`, also used by the website). For the next slot, the slot and everything after it
+are masked, the draft so far and the earlier-game champions are fed in, and the 8 models' probabilities are
+averaged. Champions already in this draft, `[NONE]`, `[MASK]` and (in fearless series) champions picked in earlier
+games are removed, the rest are renormalized, and the top 5 are shown.
+
+**6. Evaluation.** For every test game and every one of its 20 slots, we check whether the champion actually
+chosen is the model's top 1, in its top 3 or in its top 5. *Full context* shows the model all other 19 slots;
+*live draft* shows only the earlier slots. All choices (configs, epochs, which phase is final) were made on
+validation. Tried and dropped because validation got worse: team and patch embeddings (`USE_CONTEXT=1`) and the
+per-champion role input (phase 8).
+
 ## Results
 
 Test set: 463 games, top-1 / top-3 / top-5 accuracy in %. **Full context** hides only the predicted slot;
@@ -48,8 +86,7 @@ Test set: 463 games, top-1 / top-3 / top-5 accuracy in %. **Full context** hides
 - Adding each champion's typical role (top / jungle / mid / bot / support) as input made validation accuracy
   worse, so the final model doesn't use it.
 
-The data is split 80/10/10 by match, so games of one series never land in different splits. All model choices were
-made on the validation set; every reported number is saved in `model/results_*.json`.
+Every reported number is saved in `model/results_*.json`.
 
 ## Experiment phases
 
