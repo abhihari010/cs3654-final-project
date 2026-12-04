@@ -3,7 +3,7 @@ Learning curve v2 (equal gradient-step budget). Config E, conditioning OFF, no b
 Nested 25/50/75/100% subsets of TRAIN matches (whole matches; per-seed permutation), seeds 1-3.
 Every run: 12,000 optimizer steps, warmup 180 steps then cosine to 0 at step 12,000, val eval every
 600 steps, patience 8 evals, best-val checkpoint. Val/test fixed.
-  -> runs/curve2_f<frac>_s<seed>/, learning_curve.csv/.png, results_learning_curve.json, RESULTS.md "CURVE"
+  -> runs/curve2_f<frac>_s<seed>/, learning_curve.csv/.png, results_learning_curve.json
 Restart after a kill: same command; finished runs are skipped, the rest resume from ckpt_last.pt.
 """
 import csv
@@ -25,6 +25,7 @@ out = lambda f, s: f"runs/curve2_f{f:g}_s{s}"
 
 
 def report(failed):
+    """Collect each training-fraction's runs into rows of mean / std accuracy and flag runs that peaked late."""
     rows, flags = [], []
     for f in sorted(FRACS):
         rs = [json.load(open(f"{out(f, s)}/results.json")) for s in SEEDS if out(f, s) not in failed]
@@ -76,6 +77,7 @@ def report(failed):
 
 
 def markdown(rows, flags, verdict, failed):
+    """Readable markdown summary of the learning curve."""
     md = ["## Follow-up C: learning curve, equal gradient-step budget (config E, conditioning OFF, no bootstrap)", "",
           "**Setup.**",
           "- **Discarded:** the first curve (fixed 100-epoch cap) was confounded. The 100% runs peaked at epochs 89–93 and were cut off, "

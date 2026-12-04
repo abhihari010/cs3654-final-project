@@ -11,8 +11,8 @@ protocol). Champions already in the draft, [NONE] and [MASK] are never recommend
 
 Fearless filter: in a fearless series, a champion PICKED in an earlier game cannot be picked or banned again
 (0 of 46,220 picks in the data break this). Those champions are also removed before ranking. Test live-draft
-top-1: phase 2 model 16.0%, + filter 19.7%; phase 5 model 20.7%, + filter 21.2% (RESULTS.md "locked");
-phase 6 model 21.2%, + filter 21.4% (RESULTS.md "locked_p6"); phase 7 model 21.6%, + filter 22.0% ("locked_p7").
+top-1: phase 2 model 16.0%, + filter 19.7%; phase 5 model 20.7%, + filter 21.2%; phase 6 model 21.2%, + filter 21.4%;
+phase 7 model 21.6%, + filter 22.0% (results_fearless.json, results_locked*.json).
 
   python recommend.py                    interactive series mode; commands:
                                            none                 skipped ban
@@ -54,7 +54,8 @@ N_SLOTS = len(SLOTS)
 
 
 class DraftMLM(nn.Module):
-    # ponytail: copy of train_mlm.DraftMLM (config E, conditioning off); that file trains on import.
+    """The transformer from train_mlm.py, rebuilt here so checkpoints can be loaded without training."""
+    # Same layers as train_mlm.DraftMLM (config E, conditioning off); importing train_mlm would start training.
     # A mismatch fails at load_state_dict, and --check catches a wrong forward pass.
     def __init__(self, d_model=128, n_heads=4, n_layers=4, d_ff=256, dropout=0.1, locked=False, roles=False):
         super().__init__()
@@ -116,6 +117,7 @@ def next_probs(models, draft, used=None):
 
 
 def norm(s):
+    """Lowercase and strip everything but letters and digits, so "Kai'Sa" matches "kaisa"."""
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
@@ -133,10 +135,12 @@ def resolve(text):
 
 
 def slot_label(slot):
+    """Readable slot name, e.g. "blue ban1"."""
     return SLOTS[slot]["col"].split("_", 1)[1].replace("_", " ")
 
 
 def is_ban(slot):
+    """True if this slot (0-19) is a ban."""
     return SLOTS[slot]["phase"].startswith("ban")
 
 
@@ -152,6 +156,7 @@ def ranked(models, draft, used=None, fearless=True):
 
 
 def recommendations(models, draft, used=None):
+    """Top TOP_N (champion name, probability) pairs for the next slot."""
     order, p = ranked(models, draft, used)
     return [(VOCAB[i], float(p[i])) for i in order[:TOP_N]]
 
@@ -162,11 +167,13 @@ def game_picks(draft):
 
 
 def describe_used(used):
+    """One-line summary of the champions each team already used in earlier games."""
     side = lambda s: ", ".join(sorted(VOCAB[i] for i, x in used.items() if x == s)) or "none"
     return f"Unavailable from earlier games ({len(used)}): blue team used {side(1)}; red team used {side(2)}"
 
 
 def show(models, draft, used=None):
+    """Print the top recommendations for the next slot of the draft."""
     slot = len(draft)
     if used and slot == 0:
         print(describe_used(used))
@@ -176,6 +183,7 @@ def show(models, draft, used=None):
 
 
 def main():
+    """Interactive series mode: read picks/bans from the keyboard and print recommendations after each one."""
     print("Loading 8 models...")
     models = load_models()
     print("Enter each champion in draft order. Commands: none (skipped ban), undo, used blue|red A, B, ..., "
@@ -269,6 +277,7 @@ REPLAY_EVENT = "Worlds 2026 Main Event"  # played after all training data
 
 
 def replay(query):
+    """List the Worlds 2026 series, or replay one slot by slot and save the transcript to replays/."""
     import pandas as pd
     df = pd.read_csv(REPLAY_CSV, dtype={"patch": str})
     df = with_draft_teams(df[df["tournament"] == REPLAY_EVENT])
@@ -337,6 +346,7 @@ def replay(query):
 
 
 def check():
+    """Self-test: name lookup, and the live prediction path reproduces the probabilities saved in training."""
     assert VOCAB[resolve("kaisa")[0]] == "Kai'Sa" and VOCAB[resolve("VI")[0]] == "Vi"  # exact beats prefix
     assert resolve("none")[0] == NONE_ID and resolve("mask")[0] is None and resolve("zzzzzz")[0] is None
     assert resolve("k")[0] is None  # ambiguous prefix

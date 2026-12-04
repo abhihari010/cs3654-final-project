@@ -5,7 +5,7 @@ improving. Here the cap is 200 epochs (cosine decay now runs to 0 at epoch 200; 
 seeds, bootstrap and split unchanged), so the only change is the training length. Members go to
 runs/p6_bagE_locked_long_s1..8. Selection stays on validation: compare phase 6 vs phase 5 on val before reading test.
 
-  python train_locked_long.py   -> results_phase6.json, RESULTS.md section "phase6" (unfiltered)
+  python train_locked_long.py   -> results_phase6.json (unfiltered)
 """
 import os
 import subprocess

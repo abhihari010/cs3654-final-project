@@ -56,6 +56,7 @@ print(f"Vocab size: {len(vocab)} ({len(champs)} champions + 2 special tokens)")
 
 # --- encode sequences --------------------------------------------------------
 def encode_row(row):
+    """One game's 20 draft columns -> 20 champion ids ([NONE] for a skipped ban)."""
     ids = []
     for col in DRAFT_COLS:
         v = row[col]

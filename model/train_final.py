@@ -9,7 +9,7 @@ Phases 7 and 8, run one after the other (both at once would not fit in memory on
 Members go to runs/p7_bagE_lockedv2_long_s1..8 and runs/p8_bagE_lockedv2_roles_long_s1..8. Idempotent (finished
 members are skipped, dead ones resume from ckpt_last.pt), so rerun it after an interruption.
 
-  python train_final.py   -> results_phase7.json, results_phase8.json and their RESULTS.md sections (unfiltered)
+  python train_final.py   -> results_phase7.json, results_phase8.json (unfiltered; eval_locked.py 7|8 adds the fearless filter)
 """
 import os
 import subprocess

@@ -97,6 +97,7 @@ SERIES = worlds_series()
 
 
 class Req(BaseModel):
+    """Request body of /api/recommend: the draft so far, earlier-game champions and options."""
     draft: list[int] = Field(default_factory=list, max_length=R.N_SLOTS - 1)
     used: list[tuple[int, int]] = Field(default_factory=list, max_length=200)
     fearless: bool = True
@@ -106,11 +107,13 @@ class Req(BaseModel):
 
 @app.get("/api/meta")
 def meta():
+    """Champion list, slot labels and other static data the page needs at startup."""
     return META
 
 
 @app.post("/api/recommend")
 def recommend(req: Req):
+    """Validate the draft and return the model's top suggestions for the next slot."""
     valid = set(CHAMPS)
     for slot, t in enumerate(req.draft):
         if not (t in valid or (t == R.NONE_ID and R.is_ban(slot))):
@@ -132,11 +135,13 @@ def recommend(req: Req):
 
 @app.get("/api/series")
 def series_list():
+    """The Worlds 2026 series available for replay."""
     return [{k: s[k] for k in ("id", "stage", "date", "teams")} | {"n_games": len(s["games"])} for s in SERIES.values()]
 
 
 @app.get("/api/series/{series_id:path}")
 def series_detail(series_id: str):
+    """Every game and draft of one Worlds 2026 series."""
     if series_id not in SERIES:
         raise HTTPException(404, "unknown series")
     return SERIES[series_id]
@@ -144,6 +149,7 @@ def series_detail(series_id: str):
 
 @app.get("/")
 def index():
+    """Serve the web page."""
     return FileResponse(HERE / "static" / "index.html")
 
 

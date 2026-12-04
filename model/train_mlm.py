@@ -121,6 +121,7 @@ else:  # no locked tokens: width-0 arrays keep every code path identical to befo
 
 
 def subset(idx):
+    """Tensors (sequences, blue team, red team, patch) for the games selected by idx."""
     return (
         torch.tensor(sequences[idx], dtype=torch.long),
         torch.tensor(blue_team_ids_all[idx], dtype=torch.long),
@@ -169,6 +170,8 @@ print(f"Locked earlier-game picks as input: {LOCKED} ({os.environ.get('LOCKED_FI
 # Dataset: dynamic masking (k slots per example), re-sampled each epoch
 # -----------------------------------------------------------------------------
 class DraftMLMDataset(Dataset):
+    """Training examples: each draft with some slots replaced by [MASK] (see MASKING) and the hidden
+    champions as targets (-100 elsewhere, ignored by the loss). A new mask is drawn every time a game is used."""
     def __init__(self, seqs, blue, red, patch, lk, k=MASK_K):
         self.seqs, self.blue, self.red, self.patch, self.k = seqs, blue, red, patch, k
         self.lk_ids, self.lk_side = lk[0], lk[1]
@@ -193,6 +196,7 @@ class DraftMLMDataset(Dataset):
 
 
 def collate(batch):
+    """Stack examples into a batch, trimming earlier-game padding to the longest list in the batch."""
     out = [torch.stack([b[i] for b in batch]) for i in range(7)]
     width = int((out[6] > 0).sum(1).max()) if out[6].numel() else 0  # trim padding to this batch's longest
     out[5], out[6] = out[5][:, :width], out[6][:, :width]
@@ -222,6 +226,8 @@ class BucketSampler(torch.utils.data.Sampler):
 # Model: small transformer encoder, conditioned on team/patch context
 # -----------------------------------------------------------------------------
 class DraftMLM(nn.Module):
+    """Transformer encoder over the 20 draft slots (+ optional earlier-game tokens); outputs champion
+    logits for every slot."""
     def __init__(self, vocab_size, n_slots, n_teams, n_patches,
                  d_model=128, n_heads=4, n_layers=4, d_ff=256, dropout=0.1):
         super().__init__()
@@ -336,7 +342,7 @@ if not EVAL_ONLY:
         torch.set_rng_state(ck["torch_rng"]); np.random.set_state(ck["np_rng"])
         best_val_acc, best_step, step, n_evals, prev_time = (ck["best_val_acc"], ck["best_step"], ck["step"],
                                                              ck["n_evals"], ck["elapsed"])
-        # ponytail: resume restarts the interrupted epoch's shuffle (fresh permutation); exact for evals at epoch ends
+        # Note: resume restarts the interrupted epoch's shuffle (fresh permutation); exact for evals at epoch ends
         print(f"RESUMED from {CKPT}: step {step}, best val mean {best_val_acc:.4f} (step {best_step})")
     t0 = time.time() - prev_time
     stop = step >= TOTAL

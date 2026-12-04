@@ -9,7 +9,7 @@ Models: the config E bagged ensemble (same 8 members as recommend.py) and the pe
 (train counts), each with and without the filter, on the test set (463 games) and on the Worlds 2026 Main Event
 (72 games, after all training data). Protocols and targets are identical to train_mlm.py / eval_worlds.py.
 
-  python eval_fearless.py   -> results_fearless.json, RESULTS.md section "fearless"
+  python eval_fearless.py   -> results_fearless.json
 """
 import json
 import numpy as np
@@ -36,6 +36,7 @@ def locked_sets(raw):
 
 
 def encode(df):
+    """Encode the 20 draft columns of a DataFrame as champion ids ([NONE] for a skipped ban)."""
     return np.array([[stoi[v] if isinstance(v, str) else NONE_ID for v in r] for r in df[COLS].values])
 
 
@@ -54,6 +55,7 @@ def ensemble_probs(models, seqs, causal):
 
 
 def acc(scores, seqs, sel):
+    """Top-k accuracy over the selected games (boolean mask sel), all 20 slots."""
     return scores_to_topk_accuracy(scores[:, sel].reshape(-1, len(VOCAB)), seqs.T[:, sel].reshape(-1))
 
 
@@ -71,7 +73,7 @@ worlds = raw_all[raw_all["tournament"] == "Worlds 2026 Main Event"]
 sets = {"test": (data["sequences"][data["split"] == "test"], test_ids),
         "worlds": (encode(worlds), worlds["game_id"].values)}
 
-models = load_models(P2_MEMBERS, locked=False)  # phase 2 (reported in RESULTS.md)
+models = load_models(P2_MEMBERS, locked=False)  # phase 2 ensemble (config E)
 res = {}
 for name, (seqs, ids) in sets.items():
     mask = np.zeros((len(seqs), len(VOCAB)), bool)

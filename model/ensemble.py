@@ -1,13 +1,13 @@
 """
-Ensemble readout for one overnight phase, plus the final table.
+Averages the 8 members of a phase into one ensemble and scores it; also builds the baseline vs phases 1-3 table.
 
 Each member's train_mlm.py run saved softmax probabilities (probs.npz) for val
 and test under both protocols. The ensemble averages PROBABILITIES (not
 logits) across members, then ranks. Membership is fixed in advance (all 8),
 so test numbers are a pure readout: nothing here is selected on test.
 
-  python ensemble.py phase <key> "<title>" "<member_glob>"   -> results_<key>.json, RESULTS.md section
-  python ensemble.py final                                    -> results_final.json, RESULTS.md section
+  python ensemble.py phase <key> "<title>" "<member_glob>"   -> results_<key>.json
+  python ensemble.py final                                    -> results_final.json
 """
 import glob
 import json
@@ -26,12 +26,14 @@ PROTOCOLS = (("full", "Full context"), ("causal", "Causal (live draft)"))
 
 
 def acc(probs, split):
+    """Top-1 / 3 / 5 accuracy of slot-major probabilities on one split ("val" or "test")."""
     targets = seqs[split].T.reshape(-1)  # slot-major, matches train_mlm.slot_probs
     rankings = np.argsort(-probs.reshape(-1, probs.shape[-1]), axis=1)[:, :max(KS)]
     return [float(topk_accuracy(rankings, targets, ks=KS)[k]) for k in KS]
 
 
 def summarize(pattern):
+    """Load every finished member matching pattern; score each member and their averaged ensemble."""
     dirs = sorted((d for d in glob.glob(pattern) if os.path.exists(f"{d}/probs.npz")), key=lambda d: int(re.findall(r"\d+$", d)[0]))
     members = [np.load(f"{d}/probs.npz") for d in dirs]
     res = {"members": dirs, "n": len(dirs),
@@ -59,10 +61,12 @@ def summarize(pattern):
 
 
 def f3(v):
+    """Format [top-1, top-3, top-5] fractions as "12.3 / 45.6 / 78.9" percentages."""
     return " / ".join(f"{100 * x:.1f}" for x in v)
 
 
 def phase_markdown(key, title, r):
+    """Readable markdown table for one phase (each member, then the ensemble)."""
     n_test = len(seqs["test"])
     md = [f"### {title}", "",
           f"Members: {r['n']} (seeds {r['seeds']}). Best epochs {r['best_epochs']}, epochs run {r['epochs_run']}. "
@@ -89,6 +93,7 @@ def phase_markdown(key, title, r):
 
 
 def load(p):
+    """Read a JSON results file."""
     return json.load(open(p))
 
 

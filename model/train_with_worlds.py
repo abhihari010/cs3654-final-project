@@ -4,7 +4,7 @@ Phase 4: config E bagged ensemble of 8, retrained with the 72 Worlds 2026 Main E
 phase 2's; val/test are unchanged, so results_phase4.json is directly comparable to results_phase2.json.
 Same retry/resume behaviour as train_ensembles.py. Members go to runs/p4_bagE_worlds_s1..8.
 
-  python train_with_worlds.py   -> results_phase4.json, RESULTS.md section "phase4"
+  python train_with_worlds.py   -> results_phase4.json
 """
 import os
 import subprocess

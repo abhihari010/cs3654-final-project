@@ -23,6 +23,7 @@ BATCH = 6  # tournament names per query
 
 
 def cargo(**p):
+    """Run a Leaguepedia Cargo query, following pagination (500 rows per call) and retrying with backoff."""
     out, offset = [], 0
     while True:
         for attempt in range(8):

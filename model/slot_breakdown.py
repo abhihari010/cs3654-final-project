@@ -5,7 +5,7 @@ Per-slot / per-phase test accuracy, no retraining. Reads saved probabilities:
   LogReg full-context (other 19 slots)   -> full protocol    (C chosen on val, results_logreg_full.json)
   LogReg past-only (slots before t)      -> causal protocol  (C chosen on val, results_logreg_past.json)
   Frequency (per-slot train counts; no context, identical under both protocols)
-Writes slot_breakdown.csv and the RESULTS.md section "SLOTS".
+Writes slot_breakdown.csv.
 """
 import csv
 import glob
@@ -26,12 +26,14 @@ GROUPS = [("Ban phase 1 (slots 1-6)", range(0, 6)), ("Pick phase 1 (slots 7-12)"
 
 
 def ens(pattern, key):
+    """Average the 8 members' saved probabilities (probs.npz) for one split/protocol key."""
     files = sorted(glob.glob(pattern))
     assert len(files) == 8, files
     return np.mean([np.load(f)[key] for f in files], axis=0)
 
 
 def logreg(mode):
+    """Saved test probabilities of the logistic regression with the C chosen on validation."""
     C = json.load(open(f"results_logreg_{mode}.json"))["C"]
     return np.load(f"runs/logreg_{mode}_C{C:g}/probs.npz")["test"], C
 

@@ -6,14 +6,17 @@ ensemble (same config without that input), both with and without the fearless fi
 saved probs.npz) and on the Worlds 2026 Main Event (computed here). Phase 2 numbers come from eval_fearless.py.
 The fair comparison is filtered vs filtered: the filter is free, so the new input has to add something beyond it.
 
-  python eval_locked.py     -> phase 5: results_locked.json, RESULTS.md section "locked"
-  python eval_locked.py 6   -> phase 6 (phase 5 trained longer, train_locked_long.py): results_locked_p6.json, section "locked_p6"
-  python eval_locked.py 7|8 -> phases 7/8 (train_final.py): results_locked_p7|8.json, sections "locked_p7|8"
+  python eval_locked.py     -> phase 5: results_locked.json
+  python eval_locked.py 6   -> phase 6 (phase 5 trained longer, train_locked_long.py): results_locked_p6.json
+  python eval_locked.py 7|8 -> phases 7/8 (train_final.py): results_locked_p7|8.json  (7 = the final model)
+If the members' saved probs.npz files are missing (they are not committed), test probabilities are computed from
+the checkpoints instead, so `python eval_locked.py 7` works on a fresh clone and reproduces the README numbers.
 Phases 5/6 were trained on locked.npz, where earlier-game picks are credited via blue_team/red_team (the MAP side);
 phases 7/8 on locked_v2.npz, credited to the team in the draft columns (build_locked.py v2). Each phase is evaluated
 on Worlds the way it was trained.
 """
 import glob
+import os
 import sys
 import json
 import numpy as np
@@ -38,10 +41,13 @@ PICK_COLS = [c for slot, c in enumerate(COLS) if not is_ban(slot)]
 
 
 def acc(scores, seqs, sel):
+    """Top-k accuracy over the selected games (boolean mask sel), all 20 slots."""
     return scores_to_topk_accuracy(scores[:, sel].reshape(-1, len(VOCAB)), seqs.T[:, sel].reshape(-1))
 
 
 def evaluate(probs, seqs, lk_ids, lk_side, later):
+    """Accuracy with and without the fearless filter (earlier-game champions zeroed out), on all games
+    and on game 2+ of a series, plus how often the unfiltered top-1 is an illegal earlier-game champion."""
     mask = np.zeros((len(seqs), len(VOCAB)), bool)
     for i in range(len(seqs)):
         mask[i, lk_ids[i][lk_side[i] > 0]] = True
@@ -56,15 +62,39 @@ def evaluate(probs, seqs, lk_ids, lk_side, later):
     return r
 
 
-# --- test: saved member probabilities -----------------------------------------------------------------------
+models = load_models(MEMBERS, locked=True)
+
+
+@torch.no_grad()
+def ensemble_probs(seqs, lk_ids, lk_sides, causal):
+    """Averaged ensemble probabilities for every game and slot (slot-major); causal=True also hides later slots.
+    Games are batched by how many earlier-game champions they have, so no padding is needed."""
+    counts = (lk_sides > 0).sum(1)
+    out = np.zeros((N_SLOTS, len(seqs), len(VOCAB)), dtype=np.float32)
+    for c in np.unique(counts):
+        rows = np.flatnonzero(counts == c)
+        seq_t, li, ls = torch.tensor(seqs[rows]), torch.tensor(lk_ids[rows, :c]), torch.tensor(lk_sides[rows, :c])
+        for slot in range(N_SLOTS):
+            b = seq_t.clone()
+            if causal:
+                b[:, slot:] = MASK_ID
+            else:
+                b[:, slot] = MASK_ID
+            out[slot, rows] = np.mean([torch.softmax(m(b, li, ls)[:, slot], -1).numpy() for m in models], axis=0)
+    return out
+
+
+# --- test set: saved member probabilities if present, else computed from the checkpoints ----------------------
 data = np.load("processed.npz", allow_pickle=True)
 lk = np.load("locked_v2.npz" if V2 else "locked.npz")
 te = data["split"] == "test"
-test_seqs = data["sequences"][te]
-members = [np.load(f"{d}/probs.npz") for d in MEMBERS]
-test_probs = {p: np.mean([m[f"test_{p}"] for m in members], axis=0) for p in ("full", "causal")}
-res = {"members": MEMBERS,
-       "test": evaluate(test_probs, test_seqs, lk["locked_ids"][te], lk["locked_side"][te], lk["n_locked"][te] > 0)}
+test_seqs, test_ids, test_sides = data["sequences"][te], lk["locked_ids"][te], lk["locked_side"][te]
+if all(os.path.exists(f"{d}/probs.npz") for d in MEMBERS):
+    members = [np.load(f"{d}/probs.npz") for d in MEMBERS]
+    test_probs = {p: np.mean([m[f"test_{p}"] for m in members], axis=0) for p in ("full", "causal")}
+else:
+    test_probs = {p: ensemble_probs(test_seqs, test_ids, test_sides, p == "causal") for p in ("full", "causal")}
+res = {"members": MEMBERS, "test": evaluate(test_probs, test_seqs, test_ids, test_sides, lk["n_locked"][te] > 0)}
 
 # --- Worlds 2026: build earlier-game tokens the same way as build_locked.py, then run the models --------------
 raw = pd.read_csv("../raw_match_data_worlds.csv", dtype={"patch": str})
@@ -80,28 +110,8 @@ for _, g in worlds.groupby("match_id", sort=False):
         sides.append([1 if t == r["blue_team"] else 2 for _, t in earlier] + [0] * (40 - len(earlier)))
         earlier += [(stoi[r[c]], r["blue_team"] if "_blue_" in c else r["red_team"]) for c in PICK_COLS]
 w_seqs, w_ids, w_sides = np.array(seqs), np.array(ids), np.array(sides)
-counts = (w_sides > 0).sum(1)
-
-models = load_models(MEMBERS, locked=True)
-
-
-@torch.no_grad()
-def worlds_probs(causal):
-    out = np.zeros((N_SLOTS, len(w_seqs), len(VOCAB)), dtype=np.float32)
-    for c in np.unique(counts):
-        rows = np.flatnonzero(counts == c)
-        seq_t, li, ls = torch.tensor(w_seqs[rows]), torch.tensor(w_ids[rows, :c]), torch.tensor(w_sides[rows, :c])
-        for slot in range(N_SLOTS):
-            b = seq_t.clone()
-            if causal:
-                b[:, slot:] = MASK_ID
-            else:
-                b[:, slot] = MASK_ID
-            out[slot, rows] = np.mean([torch.softmax(m(b, li, ls)[:, slot], -1).numpy() for m in models], axis=0)
-    return out
-
-
-res["worlds"] = evaluate({"full": worlds_probs(False), "causal": worlds_probs(True)}, w_seqs, w_ids, w_sides, counts > 0)
+res["worlds"] = evaluate({p: ensemble_probs(w_seqs, w_ids, w_sides, p == "causal") for p in ("full", "causal")},
+                         w_seqs, w_ids, w_sides, (w_sides > 0).any(1))
 json.dump(res, open(OUT_JSON, "w"), indent=2)
 
 # --- report ---------------------------------------------------------------------------------------------------

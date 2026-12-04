@@ -1,8 +1,8 @@
 """
-Overnight driver: 3 phases x 8 members, 8 processes at once (2 threads each).
+Trains phases 1-3: 3 ensembles x 8 members, 8 training processes at once (2 threads each).
 Idempotent: members that already have results.json are skipped, members that
 die are relaunched (train_mlm.py resumes from OUT/ckpt_last.pt), up to 2 retries.
-After each phase: ensemble.py writes results_<phase>.json and its RESULTS.md section.
+After each phase: ensemble.py writes results_<phase>.json.
 """
 import os
 import subprocess
@@ -22,13 +22,15 @@ MAX_RETRIES = 2
 
 
 def log(msg):
+    """Print a timestamped message and append it to runs/train_ensembles.log."""
     line = f"[{time.strftime('%H:%M:%S')}] {msg}"
     print(line, flush=True)
-    with open("runs/overnight.log", "a") as f:
+    with open("runs/train_ensembles.log", "a") as f:
         f.write(line + "\n")
 
 
 def launch(out, env_extra, attempt):
+    """Start one train_mlm.py run in the background with the given settings; output goes to <out>.log."""
     env = {**os.environ, **COMMON, **env_extra, "OUT": out}
     logf = open(f"{out}.log", "a")
     logf.write(f"\n===== attempt {attempt} =====\n")

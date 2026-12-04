@@ -42,6 +42,7 @@ def features(seqs, mode):
 
 
 def acc(probs, seqs):
+    """Top-k accuracy of slot-major probabilities (20, games, V) against the champions actually chosen."""
     rankings = np.argsort(-probs.reshape(-1, V), axis=1)[:, :max(KS)]
     return {k: float(v) for k, v in topk_accuracy(rankings, seqs.T.reshape(-1), ks=KS).items()}
 

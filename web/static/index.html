@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <!-- Top bar: title, current game of the series, series/replay controls -->
   <header class="topbar">
     <div class="brand">Draft Recommender <span class="sub">pro League of Legends · live-draft model</span></div>
     <div class="series-info" id="seriesInfo"></div>
@@ -19,7 +20,9 @@
     </div>
   </header>
 
+  <!-- Three columns: team drafting first | suggestions + champion grid | team drafting second -->
   <main class="layout">
+    <!-- Team that drafts first: its bans and picks -->
     <section class="side blue" id="blueSide">
       <input class="team-name" id="blueName" spellcheck="false">
       <div class="side-note">Drafts first: first ban, first pick</div>
@@ -27,6 +30,7 @@
       <div class="picks" id="bluePicks"></div>
     </section>
 
+    <!-- Center: whose turn it is, replay controls, the model's top 5, toolbar and champion grid -->
     <section class="center">
       <div class="turn" id="turn"></div>
 
@@ -69,6 +73,7 @@
       </div>
     </section>
 
+    <!-- Team that drafts second -->
     <section class="side red" id="redSide">
       <input class="team-name" id="redName" spellcheck="false">
       <div class="side-note">Drafts second</div>
@@ -77,11 +82,13 @@
     </section>
   </main>
 
+  <!-- Earlier games of the series (their champions are locked in fearless mode) -->
   <footer class="history">
     <div class="history-head">Earlier games <span class="hint" id="lockedCount"></span></div>
     <div id="history"></div>
   </footer>
 
+  <!-- All page logic: draft state, API calls to /api/recommend, replay -->
   <script src="/static/app.js"></script>
 </body>
 </html>

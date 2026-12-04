@@ -7,7 +7,7 @@ Models: config E bagged ensemble (same 8 members as recommend.py) and the per-sl
 baseline built from train. Protocol is identical to train_mlm.py: one prediction per slot per game,
 argmax over the full vocab, [NONE] targets included.
 
-  python eval_worlds.py   -> results_worlds.json, RESULTS.md section "worlds"
+  python eval_worlds.py   -> results_worlds.json
 """
 import json
 import numpy as np
@@ -30,12 +30,13 @@ patches = set(pd.read_csv("../raw_match_data.csv", dtype={"patch": str})["patch"
 print(f"Worlds 2026 Main Event: {len(df)} games, {df['match_id'].nunique()} matches; "
       f"patches {sorted(df['patch'].unique())} (in training data: {sorted(set(df['patch']) & patches)})")
 
-models = load_models(P2_MEMBERS, locked=False)  # phase 2 (reported in RESULTS.md)
+models = load_models(P2_MEMBERS, locked=False)  # phase 2 ensemble (config E)
 seq_t = torch.tensor(seqs)
 
 
 @torch.no_grad()
 def ensemble_probs(causal):
+    """Averaged ensemble probabilities for every Worlds game and slot; causal=True also hides later slots."""
     out = []
     for slot in range(N_SLOTS):
         batch = seq_t.clone()

@@ -178,21 +178,57 @@ which makes it better at live-draft prediction.
 | `server.py` | FastAPI server: serves the page and an API that calls `recommend.py` |
 | `static/index.html`, `static/app.js`, `static/style.css` | The draft board, series mode and replay viewer |
 
-## Reproducing the final model
+## Reproducing the results
+
+All commands run from the `model/` folder. Seeds and the data split are fixed, so results should match exactly
+on the same library versions (small differences are possible on other hardware or versions).
+
+**Check the reported numbers with the included model (about 3 minutes, no training):**
 
 ```bash
 cd model
-python preprocess.py              # raw_match_data.csv -> processed.npz, vocab.json
-python baseline_frequency.py      # frequency baseline
-bash baseline_logreg_grid.sh      # logistic regression baseline
 python build_locked.py v2         # earlier-game champions per game -> locked_v2.npz
-python build_roles.py             # role shares -> role_prior.npy (needed by train_final.py for phase 8)
-python train_final.py             # final 8-model ensemble (phase 7), then phase 8 (hours on CPU)
-python eval_locked.py 7           # final model with the fearless filter, test + Worlds
+python eval_locked.py 7           # final model with/without the fearless filter, test + Worlds -> results_locked_p7.json
+python recommend.py --check       # the live recommender reproduces the model's saved predictions
 ```
 
-Only the final model's checkpoints are in the repo (all runs together are about 1.6 GB), so the scripts for earlier
-phases need those phases retrained before they can be evaluated.
+`eval_locked.py 7` prints the final model's rows of the results table (test: 43.3 / 64.6 / 74.4 full context,
+22.0 / 43.8 / 56.7 live draft with the filter) and the Worlds 2026 numbers.
+
+**Retrain everything from scratch** (CPU; each 8-model phase takes a few hours):
+
+```bash
+cd model
+python check_data.py              # optional sanity checks on raw_match_data.csv
+python preprocess.py              # raw_match_data.csv -> processed.npz, vocab.json (identical to the committed copy)
+python baseline_frequency.py      # frequency baseline            -> results_frequency.json
+bash baseline_logreg_grid.sh      # logistic regression baselines -> results_logreg_past.json, results_logreg_full.json
+
+# Final model (phase 7) and the role experiment (phase 8).
+# Training skips models that already have results.json, so move the included final model out of the way first:
+mv runs/p7_bagE_lockedv2_long_s* /some/backup/folder/
+python build_locked.py v2         # -> locked_v2.npz
+python build_roles.py             # -> role_prior.npy (phase 8)
+python train_final.py             # -> runs/p7_*, runs/p8_*, results_phase7.json, results_phase8.json
+python eval_locked.py 7           # -> results_locked_p7.json (8 for phase 8)
+
+# Earlier phases (only needed to reproduce the comparison rows)
+python train_ensembles.py         # phases 1-3 -> results_phase1-3.json
+python ensemble.py final          # baselines vs phases 1-3 -> results_final.json
+python eval_fearless.py           # phase 2 + fearless filter -> results_fearless.json
+python eval_worlds.py             # phase 2 on Worlds 2026 -> results_worlds.json
+python build_locked.py            # -> locked.npz (phases 5-6)
+python train_locked.py            # phase 5 -> results_phase5.json; then: python eval_locked.py
+python train_locked_long.py       # phase 6 -> results_phase6.json; then: python eval_locked.py 6
+python build_worlds_data.py       # -> processed_worlds.npz
+python train_with_worlds.py       # phase 4 -> results_phase4.json
+python train_learning_curve.py    # -> learning_curve.csv / .png, results_learning_curve.json
+python slot_breakdown.py          # per-slot accuracy (needs phases 1-2 and the logistic regression runs)
+```
+
+Training a single model by hand: `python train_mlm.py`, configured with the environment variables documented at
+the top of `train_mlm.py` (for example `OUT=runs/my_run EPOCHS=50 python train_mlm.py`). Each run writes
+`mlm_best.pt`, `results.json` and `probs.npz` to its `OUT` folder.
 
 ## Credits
 

@@ -3,7 +3,7 @@ Phase 5: config E bagged ensemble of 8 with earlier-game picks of the series as 
 build_locked.py). Hyperparameters, seeds, bootstrap and data split are exactly phase 2's, so the only change is
 the extra input. Same retry/resume behaviour as train_ensembles.py. Members go to runs/p5_bagE_locked_s1..8.
 
-  python train_locked.py   -> results_phase5.json, RESULTS.md section "phase5" (unfiltered; eval_locked.py adds the filter)
+  python train_locked.py   -> results_phase5.json (unfiltered; eval_locked.py adds the filter)
 """
 import os
 import subprocess

@@ -37,7 +37,10 @@ def scores_to_topk_accuracy(scores, targets, ks=(1, 3, 5)):
 
 
 def write_section(key, body):
-    """Replace (or append) the <!-- key --> ... <!-- /key --> block in RESULTS.md."""
+    """Replace (or append) the <!-- key --> ... <!-- /key --> block in RESULTS.md.
+
+    RESULTS.md is a human-readable log the training/evaluation scripts write next to their results_*.json
+    files; it is generated, so it is not committed (see .gitignore)."""
     try:
         text = open("RESULTS.md", encoding="utf-8").read()
     except FileNotFoundError:
