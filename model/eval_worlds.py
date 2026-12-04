@@ -1,13 +1,14 @@
 """
-Out-of-sample test: Worlds 2026 Main Event (72 games, 39 matches, Oct 23 - Nov 9 2026).
+Out-of-time test on the Worlds 2026 Main Event (72 games in 39 series, October 23 - November 9, 2026).
 
-These games are only in "../raw_match_data_worlds.csv". They were played after every game in the
-training data, so this is a forward-in-time test. Nothing here is trained or selected on them.
-Models: config E bagged ensemble (same 8 members as recommend.py) and the per-slot frequency
-baseline built from train. Protocol is identical to train_mlm.py: one prediction per slot per game,
-argmax over the full vocab, [NONE] targets included.
+These games were played after every game in the training data and appear only in raw_match_data_worlds.csv, so
+they show how the model does on future games. Nothing is trained or tuned on them. Evaluated: the phase 2 ensemble
+and the frequency baseline, the same way as train_mlm.py (one prediction per slot per game). The final model's
+Worlds results come from eval_locked.py 7.
 
+Usage:
   python eval_worlds.py   -> results_worlds.json
+Needs the phase 2 models (runs/p2_*, from train_ensembles.py).
 """
 import json
 import numpy as np

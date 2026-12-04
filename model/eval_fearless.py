@@ -1,15 +1,16 @@
 """
-Fearless filter, evaluated (no retraining).
+Evaluates the fearless filter, without retraining anything.
 
-In a fearless series a champion PICKED in an earlier game of the series can't be picked or banned again.
-The data follows this exactly (0 of 46,220 picks reuse one). The filter sets those champions' scores to 0
-before ranking, so it is a rule of the format, not something learned or tuned; nothing is chosen on test.
+In a fearless series, a champion picked in an earlier game of the series can't be picked or banned again (the
+data follows this rule in all 46,220 picks). The filter removes those champions from the suggestions before
+ranking. It is a rule of the format, not something learned, so nothing is tuned on the test set.
 
-Models: the config E bagged ensemble (same 8 members as recommend.py) and the per-slot frequency baseline
-(train counts), each with and without the filter, on the test set (463 games) and on the Worlds 2026 Main Event
-(72 games, after all training data). Protocols and targets are identical to train_mlm.py / eval_worlds.py.
+It is applied to the phase 2 ensemble (config E, without earlier games as input) and to the frequency baseline,
+on the test set (463 games) and on Worlds 2026 (72 games, played after all training data).
 
+Usage:
   python eval_fearless.py   -> results_fearless.json
+Needs the phase 2 models (runs/p2_*, from train_ensembles.py).
 """
 import json
 import numpy as np

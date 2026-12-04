@@ -1,11 +1,12 @@
 """
-Per-champion role prior for ROLES=1 (train_mlm.py): for every vocabulary token, the share of its TRAIN-split games
-it was played Top / Jungle / Mid / Bot / Support (../roles_raw.csv from pull_roles.py). Val/test/Worlds games are
-not used, and the prior is fixed per champion, so it is known during any draft and has no per-game leak (the role a
-champion is actually played in is only known after the draft). [NONE], [MASK] and champions never picked in train
-get zeros.
+Role experiment (phase 8): for each champion, the share of its training-set games in which it was played in each
+role (Top / Jungle / Mid / Bot / Support), from roles_raw.csv. With ROLES=1, train_mlm.py adds these five numbers
+to the champion's input. Only training games are used and the values are fixed per champion, so this is
+information available during any draft (the role a champion will actually play is only known after the draft).
+[NONE], [MASK] and champions never picked in training get zeros.
 
-  python build_roles.py   -> role_prior.npy (V, 5) float32, columns in ROLES order
+Usage:
+  python build_roles.py   -> role_prior.npy (one row of 5 role shares per vocabulary entry)
 """
 import json
 import numpy as np

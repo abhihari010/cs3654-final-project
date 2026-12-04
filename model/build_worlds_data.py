@@ -1,11 +1,10 @@
 """
-processed.npz + the 72 Worlds 2026 Main Event games (from "../raw_match_data_worlds.csv"), all added to TRAIN.
+Side experiment (phase 4): a copy of processed.npz with the 72 Worlds 2026 games added to the training set, to
+see whether training on the newest games helps. Existing games, the vocabulary and the validation and test sets
+(same games, same order) are unchanged, so results stay comparable with phase 2.
 
-Every existing row, split label and the vocab are unchanged; the new rows are appended at the end, so the
-val and test sets (and their order) are byte-identical to processed.npz and results stay comparable.
-Team/patch ids for the new rows are 0 ([UNK]): config E trains with USE_CONTEXT=0, so they are unused.
-
-  python build_worlds_data.py   -> processed_worlds.npz   (train with DATA=processed_worlds.npz)
+Usage:
+  python build_worlds_data.py   -> processed_worlds.npz   (then: python train_with_worlds.py)
 """
 import json
 import numpy as np

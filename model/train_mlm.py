@@ -1,58 +1,57 @@
 """
-Masked language model for LoL draft pick/ban prediction.
+Trains one transformer that predicts champions in a draft. All other training scripts call this file.
 
-Each draft = 20 champion tokens (5 bans + 5 picks per team, true
-chronological order). Training: hide one random slot per example and
-predict it from the rest (BERT-style masked-token objective, adapted from
-Devlin et al. 2019), optionally conditioned on blue/red team identity and
-patch (USE_CONTEXT=1).
+A draft is 20 slots (each team's 5 bans and 5 picks) in the order they happen. The model is trained like BERT
+(Devlin et al., 2019): some slots are replaced by a [MASK] token and the model learns to guess the hidden
+champions from the rest of the draft.
 
-Two evaluations are reported, both one-prediction-per-slot:
-  - "full context": mask only the target slot, every other slot (past AND
-    future) is shown as ground truth. Directly comparable to the
-    frequency/logreg baselines.
-  - "causal / live-draft": mask the target slot AND every slot after it, so
-    the model only sees what would actually be known during a real draft.
+Two evaluations, both making one prediction for every slot of every game:
+  - full context: only the predicted slot is hidden, so the model sees the other 19 slots, including later ones.
+    This is directly comparable to the baselines.
+  - live draft (called "causal" in the code): the predicted slot and every later slot are hidden, so the model
+    only sees what is known at that moment of a real draft.
 
-Checkpoint = epoch with the best VALIDATION score = mean of full-context and
-causal val top-1 (evaluated every epoch, written to disk on every
-improvement; early stopping with PATIENCE after MIN_EPOCHS). The test set is
-only touched once, after training, with the chosen checkpoint.
+After every epoch the model is scored on the validation set (average of the two top-1 accuracies) and the best
+version is saved. Training stops after PATIENCE epochs without improvement (never before MIN_EPOCHS). The test
+set is used once, at the end, with the saved best version.
 
-Env vars (so bagged models / sweep configs can run as parallel processes):
-  USE_CONTEXT=1   team/patch conditioning on
-  SEED=<int>      torch/numpy seed (default 3654)
-  BOOTSTRAP=1     train on a bootstrap resample of TRAIN match_ids
-                  (sampled with replacement, all games of each sampled match)
-  OUT=<dir>       output folder (mlm_best.pt, results.json, probs.npz)
-  THREADS=<int>   torch threads (default 2)
-  EPOCHS=<int>    epoch cap (default 60)
+Settings are environment variables, so several trainings with different settings can run in parallel, e.g.
+  OUT=runs/my_run SEED=1 python train_mlm.py
+The final model used BATCH=64 LR=1e-3 WARMUP=3 INIT002=1 PRELN=1 MASKING=mixed MASK_K=3 BOOTSTRAP=1 EPOCHS=200
+LOCKED=1 LOCKED_FILE=locked_v2.npz (set by train_ensembles.py and train_final.py).
+
+  OUT=<dir>       output folder: mlm_best.pt (best model), results.json (scores), probs.npz (predictions)
+  SEED=<int>      random seed (default 3654)
+  THREADS=<int>   CPU threads (default 2)
+  EPOCHS=<int>    maximum number of epochs (default 60)
   BATCH=<int>     batch size (default 128)
   LR=<float>      peak learning rate (default 3e-4)
-  WARMUP=<int>    linear warmup epochs before cosine decay (default 0)
-  INIT002=1       all embeddings init N(0, 0.02) instead of N(0, 1)
-  PRELN=1         norm_first=True (pre-LN) encoder layers
-  MASKING=single  one random slot masked per example (default)
-         =mixed   50%: MASK_K random slots masked; 50%: random t, slots
-                  t..19 masked, loss on slot t only (causal-style example)
-  MASK_K=<int>    slots masked in the single/random half (default 1)
-  STEPS=<int>     optimizer-step budget instead of EPOCHS; warmup WARMUP_STEPS (default 180) then cosine
-                  over STEPS; val eval every EVAL_EVERY steps (default 600); patience = 8 evals, no minimum
-  TRAIN_FRAC=<f>  train on a nested subset of TRAIN matches (same SEED -> smaller set is a subset of larger)
-  EVAL_TEST=0     skip the test set (sweep configs: selection is val only)
-  (resume)        OUT/ckpt_last.pt (model+optimizer+scheduler+RNG+epoch) is rewritten every
-                  epoch; if it exists at start, training continues from it
-  EVAL_ONLY=1     no training; load OUT/mlm_best.pt and evaluate (e.g. the sweep winner on test)
-  DATA=<file>     preprocessed data (default processed.npz; processed_worlds.npz = + Worlds 2026 in train)
-  LOCKED=1        also feed the champions picked in earlier games of the series (locked.npz, build_locked.py):
-                  one extra token per locked champion = its champion embedding + a side embedding (picked by
-                  this game's blue or red team); padding is masked out. Batches group games with the same
-                  number of locked champions (0/10/20/30/40) so little compute goes to padding.
-  LOCKED_FILE=<f> earlier-game file for LOCKED=1 (default locked.npz, as phases 5/6; locked_v2.npz = team sides
-                  from the draft columns, see build_locked.py v2)
-  ROLES=1         add each champion's role prior (role_prior.npy from build_roles.py: share of TRAIN games played
-                  Top/Jungle/Mid/Bot/Support) through a linear projection to its token embedding, for draft and
-                  locked tokens alike. The layer is created last, so the other weights start as without it.
+  WARMUP=<int>    epochs of linear learning-rate warmup before it decays along a cosine curve (default 0)
+  INIT002=1       start all embeddings with small random values, N(0, 0.02), instead of N(0, 1)
+  PRELN=1         layer normalization before each transformer sub-layer instead of after ("pre-LN")
+  MASKING=single  hide one random slot per example (default)
+         =mixed   half of the examples hide MASK_K random slots; the other half pick a slot t and hide it and
+                  every later slot, like a live draft (the loss is computed on slot t only)
+  MASK_K=<int>    slots hidden in the random half (default 1)
+  BOOTSTRAP=1     train on a random resample of the training series, drawn with replacement (for ensembles)
+  USE_CONTEXT=1   also give the model the two teams and the patch (tried; made validation worse, not used)
+  LOCKED=1        also give the model the champions picked in earlier games of the series (build_locked.py):
+                  one extra input per champion = its champion embedding + an embedding of which team picked it.
+                  Empty positions are ignored, and batches group games with the same number of earlier-game
+                  champions (0/10/20/30/40) so little time is spent on empty positions.
+  LOCKED_FILE=<f> which earlier-game file LOCKED=1 reads (default locked.npz; the final model uses locked_v2.npz)
+  ROLES=1         add each champion's role shares (role_prior.npy from build_roles.py) to its input through a
+                  linear layer (phase 8; made validation worse, not used)
+  DATA=<file>     dataset file (default processed.npz; processed_worlds.npz adds Worlds 2026 to training)
+  TRAIN_FRAC=<f>  train on only this fraction of the training series (learning curve; smaller sets are subsets
+                  of larger ones for the same SEED)
+  STEPS=<int>     train for a fixed number of optimizer steps instead of EPOCHS (learning curve): warmup over
+                  WARMUP_STEPS (default 180), validation every EVAL_EVERY steps (default 600), stop after 8
+                  checks without improvement
+  EVAL_TEST=0     skip the test set (used while comparing configs, which is done on validation only)
+  EVAL_ONLY=1     no training: load OUT/mlm_best.pt and evaluate it
+Resuming: OUT/ckpt_last.pt (model, optimizer, schedule, random state, epoch) is saved every epoch; if it exists
+when the script starts, training continues from it.
 """
 import json
 import os

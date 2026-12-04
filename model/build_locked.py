@@ -1,19 +1,22 @@
 """
-Earlier-game picks of the same series, per game, aligned row-for-row with processed.npz (model input for LOCKED=1).
+Lists, for every game, the champions picked in earlier games of the same series ("locked" champions). The final
+model reads them as extra input.
 
-In a fearless series every champion PICKED in an earlier game is locked for the rest of the series. For each game
-we list those champions (up to 10 per earlier game, so at most 40) and which of THIS game's teams picked them:
-side 1 = the team on blue in this game, 2 = the team on red, 0 = padding. Teams swap sides between games, so
-the side is taken from the team name, not from the earlier game's side.
+In a fearless series, a champion picked in one game can't be used again for the rest of the series. For each
+game we store up to 40 locked champions (10 picks per earlier game, at most 4 earlier games) and which of THIS
+game's two teams picked each one: 1 = the team that drafts first in this game, 2 = the other team, 0 = empty.
+Teams can switch sides between games, so this is decided by team name, not by side.
 
-  python build_locked.py      -> locked.npz {locked_ids (N, 40), locked_side (N, 40), n_locked (N,)}   (phases 5, 6)
-  python build_locked.py v2   -> locked_v2.npz, same layout, with each draft column's team taken from
-                                 ../roles_raw.csv (pull_roles.py) instead of blue_team/red_team
+Usage:
+  python build_locked.py      -> locked.npz     (used by phases 5 and 6)
+  python build_locked.py v2   -> locked_v2.npz  (used by phases 7 and 8; phase 7 is the final model)
+Both files line up row by row with processed.npz.
 
-Why v2: since 2026 ("First Selection") the team that drafts first is not always on the blue map side. The draft
-columns follow draft order ("blue" = the team that bans and picks first), but blue_team/red_team follow the map
-side, so in 1,521 games (64% of 2026, none of 2025) the names belong to the other columns. That mislabels 18% of
-the side tokens in locked.npz. v2 uses the team that actually picked each champion (Leaguepedia scoreboard).
+Why two versions: since 2026, Riot's "First Selection" rule lets a team choose between drafting first and picking
+its map side, so the team that drafts first is not always on the blue side of the map. Our draft columns follow
+draft order, but the blue_team / red_team columns follow the map side; they disagree in 1,521 games (64% of 2026,
+none of 2025). The first version took team names from blue_team / red_team and so credited 18% of locked champions
+to the wrong team. v2 takes the team of each draft column from roles_raw.csv (pull_roles.py).
 """
 import sys
 import json

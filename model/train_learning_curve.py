@@ -1,10 +1,13 @@
 """
-Learning curve v2 (equal gradient-step budget). Config E, conditioning OFF, no bootstrap.
-Nested 25/50/75/100% subsets of TRAIN matches (whole matches; per-seed permutation), seeds 1-3.
-Every run: 12,000 optimizer steps, warmup 180 steps then cosine to 0 at step 12,000, val eval every
-600 steps, patience 8 evals, best-val checkpoint. Val/test fixed.
-  -> runs/curve2_f<frac>_s<seed>/, learning_curve.csv/.png, results_learning_curve.json
-Restart after a kill: same command; finished runs are skipped, the rest resume from ckpt_last.pt.
+Learning curve: does the model keep improving with more training data?
+
+Trains config E on 25%, 50%, 75% and 100% of the training series, 3 seeds each (each smaller set is contained in
+the larger ones). Every run gets the same number of training steps (12,000), so models trained on less data are
+not also handicapped by fewer updates. The validation and test sets are the same for all runs.
+
+Usage:
+  python train_learning_curve.py   -> learning_curve.csv, learning_curve.png, results_learning_curve.json
+If interrupted, run it again: finished runs are skipped and the rest resume where they stopped.
 """
 import csv
 import json

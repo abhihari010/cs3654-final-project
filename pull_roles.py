@@ -1,13 +1,16 @@
-"""Pull the role each champion was played in (Top/Jungle/Mid/Bot/Support) for every game in our draft data,
-from Leaguepedia Cargo `ScoreboardPlayers` (joined to `Tournaments` to filter by tournament name).
+"""
+Downloads, for every game in our dataset, which team played each champion and in which role (Top, Jungle, Mid,
+Bot, Support), from Leaguepedia's scoreboard tables. Writes roles_raw.csv, one row per player per game.
 
-  python pull_roles.py   -> roles_raw.csv (game_id, side, team, champion, role), one row per player per game
+Every game is checked against our draft data: 10 players, each role once per team, and each team's five champions
+equal to its five picks. The team information is used by build_locked.py v2 to credit each earlier-game pick to
+the right team; the roles are used by build_roles.py for the role experiment (phase 8). A champion's role is only
+known after the game, so the model never sees the role of a champion in the game it is predicting.
 
-Covers every tournament in raw_match_data.csv and raw_match_data_worlds.csv (which adds Worlds 2026). Then checks
-each game against our drafts: 10 players, 2 x 5 distinct roles, and the 5 champions of each side equal that side's
-5 picks (Side 1 = blue). Same API etiquette as pull_drafts.py (500 rows/call, ~1 s between calls, backoff).
-These are the roles actually played, known only after the draft; the model must not see them per game
-(see model/build_roles.py, which turns train-split games into a fixed per-champion role prior).
+Usage:
+  python pull_roles.py   -> roles_raw.csv (game_id, team, champion, role, draft_side, map_side)
+
+Requests are paced at about one per second (500 rows each) and retried on errors, to respect the API.
 """
 import json
 import os

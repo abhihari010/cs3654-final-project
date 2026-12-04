@@ -1,11 +1,11 @@
 """
-Per-slot / per-phase test accuracy, no retraining. Reads saved probabilities:
-  B bagged ensemble  = mean of runs/p1_bagB_s*/probs.npz   (8 members, average softmax probs)
-  E bagged ensemble  = mean of runs/p2_bagE_s*/probs.npz
-  LogReg full-context (other 19 slots)   -> full protocol    (C chosen on val, results_logreg_full.json)
-  LogReg past-only (slots before t)      -> causal protocol  (C chosen on val, results_logreg_past.json)
-  Frequency (per-slot train counts; no context, identical under both protocols)
-Writes slot_breakdown.csv.
+Test accuracy for each of the 20 draft slots separately (for example the first ban vs the last pick), for the
+phase 1 and phase 2 ensembles, both logistic regressions and the frequency baseline. Uses the probabilities saved
+during training, so nothing is retrained.
+
+Usage:
+  python slot_breakdown.py   -> slot_breakdown.csv
+Needs runs/p1_*, runs/p2_* and the logistic regression runs (not in the repo; see the README to recreate them).
 """
 import csv
 import glob

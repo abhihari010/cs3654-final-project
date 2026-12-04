@@ -1,15 +1,18 @@
 """
-Phases 7 and 8, run one after the other (both at once would not fit in memory on the CPU laptop). Both are phase 6
-(config E bagged ensemble of 8, earlier-game picks as input, 200-epoch cap, same seeds, bootstrap and split) with:
+Trains the final model (phase 7), then the role experiment (phase 8), one after the other (running both at once
+does not fit in a laptop's memory). Both use the phase 6 setup: an ensemble of 8 config E transformers, each
+trained on a different resample of the training series, reading earlier-game champions as input, for up to 200
+epochs.
+  phase 7: earlier-game champions credited to the correct team (locked_v2.npz). This is the final model.
+  phase 8: phase 7 + each champion's role shares as input (role_prior.npy). It did not help, so it is not used.
 
-  phase 7: locked_v2.npz, i.e. the earlier-game side tokens fixed (build_locked.py v2). Effect of the fix alone.
-  phase 8: phase 7 + the per-champion role prior (ROLES=1, role_prior.npy from build_roles.py). The role
-           experiment, compared with phase 7.
+Models are saved to runs/p7_bagE_lockedv2_long_s1..8 and runs/p8_bagE_lockedv2_roles_long_s1..8. Finished models
+are skipped and interrupted ones resume, so you can just run the script again after a crash.
 
-Members go to runs/p7_bagE_lockedv2_long_s1..8 and runs/p8_bagE_lockedv2_roles_long_s1..8. Idempotent (finished
-members are skipped, dead ones resume from ckpt_last.pt), so rerun it after an interruption.
-
-  python train_final.py   -> results_phase7.json, results_phase8.json (unfiltered; eval_locked.py 7|8 adds the fearless filter)
+Usage:
+  python train_final.py   -> results_phase7.json, results_phase8.json
+                             (then: python eval_locked.py 7 / 8, for results with the fearless filter)
+Needs locked_v2.npz (build_locked.py v2) and role_prior.npy (build_roles.py).
 """
 import os
 import subprocess

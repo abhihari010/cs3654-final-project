@@ -2,10 +2,55 @@
 
 CS 3654 final project, Fall 2026. **Team:** Abhishek Hari, Chris Danh, Brandon Tran.
 
-Predicts the next pick or ban in professional League of Legends drafts. The model is a BERT-style masked
-transformer over the 20 draft slots in chronological order, trained on 4,622 pro games (January 2025 to October 2026:
-LPL, LCK, LEC, LCP, LCS / LTA, MSI, Worlds and First Stand, from Leaguepedia). It is compared against frequency and logistic-regression baselines,
-and comes with a web interface for live drafting and replaying Worlds 2026.
+## Overview
+
+### Background
+
+League of Legends is a 5v5 team game where each player controls a "champion", picked from a pool of over 160.
+Before every pro game the two teams go through a draft. Each team bans 5 champions, which nobody can play, and
+picks 5 champions for its own players, for 20 actions in a fixed order. Teams try to pick champions that work well
+together and counter the other team, and they ban whatever the other team is best at. All the games in our data
+also use fearless rules. In a best-of-3 or best-of-5 series, a champion that was picked in one game can't be
+picked or banned again for the rest of the series, so each draft depends on the earlier games.
+
+### Problem
+
+We wanted to see how well you can predict the next pick or ban using only what is known at that point in the
+draft. For each of the 20 actions the model ranks every champion, and we check how often the champion that was
+actually chosen is ranked first (top-1 accuracy), or is in the top 3 or top 5. We test two settings. In a live
+draft the model only sees the actions made so far, like it would during a real game. In full context it also sees
+the actions that come after, which is easier and mostly useful as a reference point.
+
+### Approach
+
+A draft is a short ordered sequence of champions, similar to how a sentence is a sequence of words, so we adapted
+BERT, a transformer model from natural language processing. During training some actions in a draft are hidden
+and the model learns to fill them in from the rest. We train 8 of these models on different random resamples of
+the data and average their predictions, which works better than any one model alone. Because of the fearless
+rules, the model also gets the champions used in earlier games of the series as input, and champions that can't
+legally be picked are removed from its suggestions. We compare it against two simpler baselines: always guessing
+the most common champion for that draft action, and a logistic regression on the champions already in the draft.
+
+The dataset has 4,622 pro games from January 2025 to October 2026, from the LPL, LCK, LEC, LCP and LCS / LTA
+leagues and the MSI, Worlds and First Stand international events, collected from Leaguepedia. We made every
+design decision using a validation set, and we report results on a separate test set and on the 2026 World
+Championship, which happened after all of our training data.
+
+### Findings
+
+- In a live draft, the final model's first guess is right 22.0% of the time, and the real pick or ban is in its
+  top 5 56.7% of the time. The most-common-champion baseline gets 6.0% and 22.1%, and logistic regression gets
+  10.7% and 34.7%.
+- The earlier games in a series help a lot. Giving the model the champions already used in the series raised
+  live-draft top-1 accuracy from 16.0% to 21.6%. Just removing those champions from the suggestions only got to
+  19.7%.
+- On the 2026 World Championship, which the model never saw, it gets 16.8% top-1 and 47.5% top-5 in a live
+  draft, compared with 3.0% and 15.9% for the frequency baseline.
+- Not everything we added helped. Giving the model the two teams and the game patch, or each champion's usual
+  role, made validation accuracy worse, so the final model doesn't use them.
+
+We also built a website on top of the final model that suggests picks and bans during a live draft and can replay
+series from the 2026 World Championship.
 
 ## Run the website locally
 
@@ -27,46 +72,64 @@ Champion portraits load from Riot's Data Dragon; without internet, initials are 
 
 ## How it works
 
-**1. Data.** Each game is one row of `raw_match_data.csv`: teams, patch, date, series info and the 20 draft actions
-in the order they happen (ban, ban, … pick, pick, …, 6 bans, 6 picks, 4 bans, 4 picks). `preprocess.py` drops one
-exhibition event (4,693 → 4,622 games), merges renamed teams, and turns each draft into 20 IDs from a vocabulary of
-165 champions plus two special tokens: `[NONE]` for a skipped ban and `[MASK]` for a hidden slot. Games are split
-80/10/10 **by series** (1,800 series → 3,713 train / 446 validation / 463 test games), so the model is never
-tested on a game whose series it saw in training.
+### 1. Data
 
-**2. Model.** A small transformer encoder (4 layers, 128-dimensional, 4 attention heads, about 590K parameters) in
-the style of BERT. Each of the 20 slots is a champion embedding plus a slot-position embedding, so the model
-knows which slot is a ban or a pick and which team makes it. For the final model, the champions picked in earlier
-games of the same series are appended as extra tokens (up to 40), each with an embedding for which of this game's
-two teams picked it; they are inputs only, not predicted. A linear layer on top outputs a probability for every
-champion at every slot.
+Each row of `raw_match_data.csv` is one game: the teams, patch, date, series info, and the 20 draft actions in the
+order they happen (3 bans each, 6 picks, 2 more bans each, then the last 4 picks). `preprocess.py` removes one
+exhibition event, which takes us from 4,693 to 4,622 games, and merges teams that were renamed. It then turns each
+draft into a list of 20 IDs. The vocabulary is the 165 champions in the data plus two special tokens, `[NONE]` for
+a skipped ban and `[MASK]` for a hidden slot.
 
-**3. Training** (`train_mlm.py`). Hidden-slot prediction: some slots are replaced by `[MASK]` and the model learns
-to fill them in (cross-entropy loss on the hidden slots only). With config E's mixed masking, half of the examples
-hide 3 random slots, and the other half hide one slot and everything after it, which is exactly the live-draft
-situation. AdamW (learning rate 1e-3, weight decay 0.01, batch 64), 3 warmup epochs then cosine decay, up to 200
-epochs. After every epoch the model is scored on validation (mean of full-context and live-draft top-1); the best
-epoch is kept, and training stops after 8 epochs without improvement (never before epoch 20). The test set is
-only used once, at the end.
+We split the data 80/10/10 by series instead of by game. That gives 3,713 training, 446 validation and 463 test
+games from 1,800 series. Splitting by series matters because games in the same series are closely related, so the
+model should never be tested on a series it trained on.
 
-**4. Ensemble.** 8 models are trained the same way, each on a different bootstrap resample of the training series
-(`BOOTSTRAP=1`, seeds 1–8). Their probabilities are averaged, which is more accurate than any single model.
+### 2. Model
 
-**5. Recommending** (`recommend.py`, also used by the website). For the next slot, the slot and everything after it
-are masked, the draft so far and the earlier-game champions are fed in, and the 8 models' probabilities are
-averaged. Champions already in this draft, `[NONE]`, `[MASK]` and (in fearless series) champions picked in earlier
-games are removed, the rest are renormalized, and the top 5 are shown.
+The model is a small BERT-style transformer encoder with 4 layers, 128-dimensional embeddings and 4 attention
+heads, about 590K parameters in total. Each of the 20 slots is represented by a champion embedding plus a position
+embedding, so the model knows whether a slot is a ban or a pick and which team is making it. In the final model,
+the champions picked in earlier games of the series are added as up to 40 extra input tokens, each tagged with
+which of the two teams picked it. These extra tokens are only input and are never predicted. A linear layer on
+top gives a probability for every champion at every slot.
 
-**6. Evaluation.** For every test game and every one of its 20 slots, we check whether the champion actually
-chosen is the model's top 1, in its top 3 or in its top 5. *Full context* shows the model all other 19 slots;
-*live draft* shows only the earlier slots. All choices (configs, epochs, which phase is final) were made on
-validation. Tried and dropped because validation got worse: team and patch embeddings (`USE_CONTEXT=1`) and the
-per-champion role input (phase 8).
+### 3. Training (`train_mlm.py`)
+
+Training works like BERT's masked language modeling. Some slots are replaced with `[MASK]` and the model is
+trained, with cross-entropy loss, to predict the champions in those slots. With config E's "mixed" masking, half
+the training examples hide 3 random slots, and the other half hide one slot and everything after it, which is
+exactly the situation in a live draft.
+
+We use the AdamW optimizer with a learning rate of 1e-3, weight decay of 0.01 and a batch size of 64. The learning
+rate warms up over 3 epochs and then follows a cosine decay, for at most 200 epochs. After every epoch the model
+is scored on the validation set using the average of its full-context and live-draft top-1 accuracy, and the best
+epoch is saved. Training stops after 8 epochs without improvement, but never before epoch 20. The test set is
+only used once, after training is finished.
+
+### 4. Ensemble
+
+We train 8 models the same way, each on a different bootstrap resample of the training series (seeds 1 to 8), and
+average their predicted probabilities. The average is more accurate than any of the 8 models on its own.
+
+### 5. Making a recommendation (`recommend.py`, also used by the website)
+
+To suggest the next pick or ban, the current slot and all later slots are masked, and the model gets the draft so
+far plus the champions from earlier games in the series. The 8 models' probabilities are averaged. Then we remove
+champions that can't be chosen: ones already in this draft, the special tokens, and in a fearless series anything
+picked in an earlier game. The remaining probabilities are rescaled to add up to 1 and the top 5 are shown.
+
+### 6. Evaluation
+
+For every test game and every one of its 20 slots, we check whether the champion that was actually chosen is the
+model's first guess, in its top 3, or in its top 5. In full context the model sees the other 19 slots, and in a
+live draft it only sees the earlier ones. Every choice, including the config, the number of epochs and which phase
+became the final model, was made using the validation set. Two ideas were dropped because they made validation
+accuracy worse: giving the model team and patch information (`USE_CONTEXT=1`), and each champion's role
+distribution (phase 8).
 
 ## Results
 
-Test set: 463 games, top-1 / top-3 / top-5 accuracy in %. **Full context** hides only the predicted slot;
-**live draft** also hides every later slot, as in a real draft.
+Test set of 463 games. Each cell is top-1 / top-3 / top-5 accuracy in %.
 
 | Model | Full context | Live draft |
 |---|---|---|
@@ -76,22 +139,21 @@ Test set: 463 games, top-1 / top-3 / top-5 accuracy in %. **Full context** hides
 | + earlier games of the series as input (phase 7) | 42.4 / 62.8 / 72.4 | 21.6 / 42.5 / 55.1 |
 | **+ fearless filter (final model)** | **43.3 / 64.6 / 74.4** | **22.0 / 43.8 / 56.7** |
 
-- **Ensemble of 8:** 8 models trained on bootstrap resamples of the training matches, probabilities averaged.
-- **Earlier games as input:** in fearless series a champion can't be played twice, so the champions already picked
-  in the series are extra input tokens, tagged with the team that picked them.
-- **Fearless filter:** those champions are also removed from the suggestions. It is a rule of the format, not a
-  trained component.
-- **Worlds 2026** (72 games played after all training data, never trained on): the final model scores
-  36.7 / 55.4 / 65.8 with full context and 16.8 / 37.2 / 47.5 in a live draft (frequency baseline: 3.0 / 10.7 / 15.9).
-- Adding each champion's typical role (top / jungle / mid / bot / support) as input made validation accuracy
-  worse, so the final model doesn't use it.
+The ensemble rows average 8 models trained on different resamples of the training data. "Earlier games as input"
+means the model also gets the champions already picked in the series, and the fearless filter removes those
+champions from the suggestions since the rules don't allow them anyway. The filter is just the game's rule, not
+something the model learned.
+
+On the 72 games of the 2026 World Championship, played after all of our training data, the final model gets
+36.7 / 55.4 / 65.8 with full context and 16.8 / 37.2 / 47.5 in a live draft. The frequency baseline gets
+3.0 / 10.7 / 15.9 there.
 
 Every reported number is saved in `model/results_*.json`.
 
 ## Experiment phases
 
-The transformer was improved in numbered phases; script and result names refer to them. Each phase is an
-ensemble of 8 models.
+We improved the transformer over several numbered phases, and the script and result file names refer to them.
+Each phase is an ensemble of 8 models.
 
 | Phase | What changed | Trained by |
 |---|---|---|
@@ -101,77 +163,99 @@ ensemble of 8 models.
 | 4 | Phase 2 with the Worlds 2026 games added to training (side experiment) | `train_with_worlds.py` |
 | 5 | Phase 2 + champions from earlier games of the series as input ("locked" champions) | `train_locked.py` |
 | 6 | Phase 5 with a 200-epoch cap instead of 100 | `train_locked_long.py` |
-| **7** | **Phase 6 with each locked champion credited to the team that actually picked it: final model** | `train_final.py` |
+| 7 | Phase 6 with each locked champion credited to the team that actually picked it (final model) | `train_final.py` |
 | 8 | Phase 7 + each champion's typical role as input (made it worse, not used) | `train_final.py` |
 
-**Config B / E** are the two best hyperparameter settings from an initial sweep. Both use batch 64, learning rate
-1e-3 with 3 warmup epochs then cosine decay, and N(0, 0.02) weight init. E adds pre-LayerNorm layers and mixed
-masking (half the examples hide 3 random slots, half hide every slot from a random point on, like a live draft),
-which makes it better at live-draft prediction.
+Config B and config E were the two best hyperparameter settings from our first round of tuning. Both use a batch
+size of 64, a learning rate of 1e-3 with 3 warmup epochs and cosine decay, and small random starting weights,
+N(0, 0.02). Config E also uses pre-LayerNorm layers and the mixed masking described above, which made it better
+at live-draft prediction, so every later phase builds on it.
+
+## Glossary
+
+Terms that appear in the code and its comments:
+
+| Term | Meaning |
+|---|---|
+| Slot | One of the 20 draft actions, numbered in the order they happen (for example `d07_blue_pick1`). "Blue" and "red" in slot names mean the team that drafts first and second |
+| Full context | Evaluation where only the predicted slot is hidden; the model sees the other 19 slots |
+| Live draft / causal | Evaluation where the predicted slot and every later slot are hidden, as during a real draft |
+| Top-k accuracy | How often the champion actually chosen is among the model's k highest-ranked suggestions |
+| MLM | Masked language model: the BERT-style training method of hiding slots and predicting them |
+| Ensemble / members / bagged | 8 models whose predicted probabilities are averaged; each one is a *member*. *Bagged* means each member was trained on a bootstrap resample |
+| Bootstrap resample | A random sample of the training series, drawn with replacement, so each member sees slightly different data |
+| Config B / E | The two best hyperparameter settings from the initial sweep (see Experiment phases) |
+| Phase | One numbered experiment, each an ensemble of 8 (see Experiment phases); phase 7 is the final model |
+| Locked champions / earlier-game input | Champions picked in earlier games of the same series; the final model reads them as input |
+| Fearless filter | Removing locked champions from the suggestions, because the rules forbid picking them again |
+| First Selection | A 2026 rule that lets a team choose between drafting first and choosing its map side, so the team that drafts first is not always on the blue side of the map |
+| Validation / test set | 10% of series each: validation is used to make every design decision, test only to report final results |
+| Slot-major | Layout of saved predictions: an array of shape (20 slots, games, champions) |
+| `probs.npz`, `mlm_best.pt`, `results.json` | A trained model's saved predictions, its weights, and its scores |
 
 ## Files
 
-**Data collection and data** (repo root)
+### Data collection and data (repo root)
 
 | File | What it is |
 |---|---|
 | `pull_drafts.py` | Downloads pro drafts from the Leaguepedia API (`python pull_drafts.py list`, then `pull NAME ...`) and appends them to `leaguepedia_drafts.csv` |
 | `leaguepedia_drafts.csv` | Raw output of `pull_drafts.py` |
-| `raw_match_data.csv` | The cleaned dataset everything trains on, provided by Chris Danh (built from the same Leaguepedia drafts): one row per game with teams, patch, date and the 20 draft slots `d01_blue_ban1` … `d20_red_pick5` in draft order |
+| `raw_match_data.csv` | The cleaned dataset everything trains on, provided by Chris Danh (built from the same Leaguepedia drafts): one row per game with teams, patch, date and the 20 draft slots `d01_blue_ban1` ... `d20_red_pick5` in draft order |
 | `raw_match_data_worlds.csv` | The same plus the 72 Worlds 2026 games, which are only used for testing and replays |
-| `pull_roles.py` | Downloads which team played each champion and in which role → `roles_raw.csv` |
+| `pull_roles.py` | Downloads which team played each champion and in which role -> `roles_raw.csv` |
 | `roles_raw.csv` | Role and team of every champion played, per game. Used to credit earlier-game picks to the right team (phase 7) and for the role experiment (phase 8) |
 | `requirements.txt` | Python packages |
 
-**`model/`: data preparation**
+### `model/`: data preparation
 
 | File | What it is |
 |---|---|
 | `check_data.py` | Sanity checks on `raw_match_data.csv` (duplicates, missing values, champion name variants, champions repeated within a draft) |
-| `preprocess.py` | Turns the CSV into champion ID sequences and the 80/10/10 train/validation/test split → `processed.npz`, `vocab.json` |
+| `preprocess.py` | Turns the CSV into champion ID sequences and the 80/10/10 train/validation/test split -> `processed.npz`, `vocab.json` |
 | `processed.npz` | The prepared dataset that every training and evaluation script reads |
 | `vocab.json` | Champion name ↔ ID mapping; the model's input and output are these IDs |
-| `build_locked.py` | For each game, lists the champions picked in earlier games of the same series → `locked.npz` (phases 5–6) or, with `v2`, `locked_v2.npz` (phases 7–8) |
-| `build_roles.py` | Each champion's share of games played in each role → `role_prior.npy` (phase 8 only) |
-| `build_worlds_data.py` | `processed.npz` with the Worlds games added to training → `processed_worlds.npz` (phase 4 only) |
+| `build_locked.py` | For each game, lists the champions picked in earlier games of the same series -> `locked.npz` (phases 5–6) or, with `v2`, `locked_v2.npz` (phases 7–8) |
+| `build_roles.py` | Each champion's share of games played in each role -> `role_prior.npy` (phase 8 only) |
+| `build_worlds_data.py` | `processed.npz` with the Worlds games added to training -> `processed_worlds.npz` (phase 4 only) |
 
-**`model/`: baselines**
+### `model/`: baselines
 
 | File | What it is |
 |---|---|
-| `baseline_frequency.py` | Predicts the most-picked champions for each slot → `results_frequency.json` |
+| `baseline_frequency.py` | Predicts the most-picked champions for each slot -> `results_frequency.json` |
 | `baseline_logreg.py` | Logistic regression on the champions already in the draft (`past`) or in all other slots (`full`) |
-| `baseline_logreg_grid.sh` | Runs `baseline_logreg.py` for several regularization values and keeps the best on validation → `results_logreg_past.json`, `results_logreg_full.json` |
+| `baseline_logreg_grid.sh` | Runs `baseline_logreg.py` for several regularization values and keeps the best on validation -> `results_logreg_past.json`, `results_logreg_full.json` |
 
-**`model/`: training**
+### `model/`: training
 
 | File | What it is |
 |---|---|
 | `train_mlm.py` | Trains one transformer (masked language model over the 20 draft slots). Every setting is an environment variable, listed at the top of the file |
 | `train_ensembles.py` | Trains phases 1–3 by calling `train_mlm.py` 8 times per phase; also holds the shared settings and job runner the other `train_*.py` scripts import |
 | `train_with_worlds.py`, `train_locked.py`, `train_locked_long.py`, `train_final.py` | Phases 4, 5, 6 and 7–8 (see the table above) |
-| `train_learning_curve.py` | Trains on 25 / 50 / 75 / 100 % of the training data to see if more data would help → `learning_curve.csv`, `learning_curve.png`, `results_learning_curve.json` |
-| `runs/p7_bagE_lockedv2_long_s1` … `s8` | The final model: 8 checkpoints (`mlm_best.pt`) with their training results |
+| `train_learning_curve.py` | Trains on 25 / 50 / 75 / 100 % of the training data to see if more data would help -> `learning_curve.csv`, `learning_curve.png`, `results_learning_curve.json` |
+| `runs/p7_bagE_lockedv2_long_s1` ... `s8` | The final model: 8 checkpoints (`mlm_best.pt`) with their training results |
 
-**`model/`: evaluation and results**
+### `model/`: evaluation and results
 
 | File | What it is |
 |---|---|
 | `eval_utils.py` | Shared top-k accuracy helpers |
-| `ensemble.py` | Averages the 8 models of a phase → `results_phase1.json` … `results_phase8.json`; `python ensemble.py final` builds the baseline vs phases 1–3 comparison → `results_final.json` |
-| `eval_fearless.py` | Phase 2 with the fearless filter, on test and Worlds → `results_fearless.json` |
-| `eval_worlds.py` | Phase 2 and the frequency baseline on the 72 Worlds games → `results_worlds.json` |
-| `eval_locked.py` | Phases 5–8 with the fearless filter, on test and Worlds (`python eval_locked.py 7` for the final model) → `results_locked.json`, `results_locked_p6.json`, `results_locked_p7.json`, `results_locked_p8.json` |
-| `slot_breakdown.py` | Accuracy per draft slot for phases 1–2 and the baselines → `slot_breakdown.csv` |
+| `ensemble.py` | Averages the 8 models of a phase -> `results_phase1.json` ... `results_phase8.json`; `python ensemble.py final` builds the baseline vs phases 1–3 comparison -> `results_final.json` |
+| `eval_fearless.py` | Phase 2 with the fearless filter, on test and Worlds -> `results_fearless.json` |
+| `eval_worlds.py` | Phase 2 and the frequency baseline on the 72 Worlds games -> `results_worlds.json` |
+| `eval_locked.py` | Phases 5–8 with the fearless filter, on test and Worlds (`python eval_locked.py 7` for the final model) -> `results_locked.json`, `results_locked_p6.json`, `results_locked_p7.json`, `results_locked_p8.json` |
+| `slot_breakdown.py` | Accuracy per draft slot for phases 1–2 and the baselines -> `slot_breakdown.csv` |
 
-**`model/`: recommender**
+### `model/`: recommender
 
 | File | What it is |
 |---|---|
 | `recommend.py` | Loads the final model and ranks champions for the next slot. Run it for a command-line draft, `--replay` to step through a Worlds series, or `--check` to verify the model loads correctly. The website uses it too |
 | `replays/worlds2026_semifinals_2.txt` | Saved replay of one Worlds semifinal (4 games): for every slot, the model's top 5 and the rank it gave the pros' choice |
 
-**`web/`: website**
+### `web/`: website
 
 | File | What it is |
 |---|---|

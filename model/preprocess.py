@@ -1,12 +1,13 @@
 """
-Preprocessing for the LoL draft MLM project.
+Turns raw_match_data.csv into the dataset the models train on:
+  - drops one exhibition event and merges team names that changed over time (sponsor renames);
+  - builds the vocabulary: every champion, plus [NONE] (a skipped ban) and [MASK] (a hidden slot);
+  - encodes each game's 20 picks and bans, in the order they were made, as champion ids;
+  - splits the games 80/10/10 into training, validation and test sets BY SERIES, so the games of one
+    best-of-3 or best-of-5 series never end up in different sets.
 
-Loads ../raw_match_data.csv (verified chronological draft order),
-builds a champion vocabulary, encodes each game's 20-slot draft sequence as
-integer ids, and splits into train/val/test BY MATCH (not by game) so that
-games from the same Bo3/Bo5 series never leak across splits.
-
-Output: processed.npz (sequences + split masks) and vocab.json
+Usage:
+  python preprocess.py   -> processed.npz (the encoded games and their split), vocab.json (champion name <-> id)
 """
 import json
 import numpy as np
@@ -43,7 +44,7 @@ DRAFT_COLS = sorted(
 assert len(DRAFT_COLS) == 20, f"expected 20 draft slots, got {len(DRAFT_COLS)}"
 
 NONE_TOKEN = "[NONE]"   # skipped ban
-MASK_TOKEN = "[MASK]"   # masked-out slot for MLM training
+MASK_TOKEN = "[MASK]"   # hidden slot the model has to fill in during training
 
 # --- build vocab -----------------------------------------------------------
 champs = pd.unique(df[DRAFT_COLS].values.ravel())

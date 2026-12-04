@@ -1,9 +1,10 @@
 """
-Phase 5: config E bagged ensemble of 8 with earlier-game picks of the series as input (LOCKED=1, locked.npz from
-build_locked.py). Hyperparameters, seeds, bootstrap and data split are exactly phase 2's, so the only change is
-the extra input. Same retry/resume behaviour as train_ensembles.py. Members go to runs/p5_bagE_locked_s1..8.
+Phase 5: the phase 2 ensemble (8 config E transformers) retrained with the champions from earlier games of the
+series as extra input (locked.npz from build_locked.py). Settings, seeds, resampling and data split are the same as
+phase 2, so the extra input is the only change. Models are saved to runs/p5_bagE_locked_s1..8.
 
-  python train_locked.py   -> results_phase5.json (unfiltered; eval_locked.py adds the filter)
+Usage:
+  python train_locked.py   -> results_phase5.json   (then: python eval_locked.py, for results with the fearless filter)
 """
 import os
 import subprocess

@@ -1,8 +1,16 @@
 """
-Trains phases 1-3: 3 ensembles x 8 members, 8 training processes at once (2 threads each).
-Idempotent: members that already have results.json are skipped, members that
-die are relaunched (train_mlm.py resumes from OUT/ckpt_last.pt), up to 2 retries.
-After each phase: ensemble.py writes results_<phase>.json.
+Trains phases 1-3, each an ensemble of 8 transformers (see the README, "Experiment phases"):
+  phase 1: config B, each model trained on a different random resample of the training series;
+  phase 2: config E, trained the same way;
+  phase 3: config B, each model trained on the full training set with a different random seed.
+
+Runs 8 trainings of train_mlm.py at once (2 CPU threads each). Finished models are skipped and interrupted ones
+resume from their last saved epoch (up to 2 retries), so you can just run the script again after a crash. After
+each phase, ensemble.py averages the 8 models and writes results_phase<N>.json. The other train_*.py scripts
+reuse the shared settings (COMMON, E_EXTRA, SEEDS) and the job runner (run_jobs) defined here.
+
+Usage:
+  python train_ensembles.py
 """
 import os
 import subprocess

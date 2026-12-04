@@ -1,13 +1,11 @@
 """
-Averages the 8 members of a phase into one ensemble and scores it; also builds the baseline vs phases 1-3 table.
+Combines the 8 models of a phase into one ensemble by averaging their predicted probabilities, and scores the
+ensemble and each model on the validation and test sets. All 8 models are always used, so nothing is selected
+on the test set.
 
-Each member's train_mlm.py run saved softmax probabilities (probs.npz) for val
-and test under both protocols. The ensemble averages PROBABILITIES (not
-logits) across members, then ranks. Membership is fixed in advance (all 8),
-so test numbers are a pure readout: nothing here is selected on test.
-
-  python ensemble.py phase <key> "<title>" "<member_glob>"   -> results_<key>.json
-  python ensemble.py final                                    -> results_final.json
+Usage:
+  python ensemble.py phase <key> "<title>" "<model folders>"  -> results_<key>.json  (called by the train_*.py scripts)
+  python ensemble.py final                                    -> results_final.json  (baselines vs phases 1-3)
 """
 import glob
 import json

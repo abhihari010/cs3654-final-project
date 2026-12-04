@@ -1,11 +1,11 @@
 """
-Phase 6: phase 5 (config E bagged ensemble of 8, earlier-game picks as input) trained longer.
-Phase 5 members peaked at epochs 80-99 and four of eight ran into the 100-epoch cap, so they were likely still
-improving. Here the cap is 200 epochs (cosine decay now runs to 0 at epoch 200; warmup, patience 8 after epoch 20,
-seeds, bootstrap and split unchanged), so the only change is the training length. Members go to
-runs/p6_bagE_locked_long_s1..8. Selection stays on validation: compare phase 6 vs phase 5 on val before reading test.
+Phase 6: phase 5 trained for longer, up to 200 epochs instead of 100. In phase 5, half of the 8 models were still
+improving when they reached the 100-epoch limit. Everything else is unchanged (the learning-rate schedule is
+stretched to the new length). Models are saved to runs/p6_bagE_locked_long_s1..8. Phase 6 was compared with
+phase 5 on the validation set only, before looking at test results.
 
-  python train_locked_long.py   -> results_phase6.json (unfiltered)
+Usage:
+  python train_locked_long.py   -> results_phase6.json   (then: python eval_locked.py 6)
 """
 import os
 import subprocess

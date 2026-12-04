@@ -1,19 +1,20 @@
 """
-Does feeding earlier games of the series into the model beat just filtering them out?
+Does giving the model the champions from earlier games of the series help more than just removing them from the suggestions?
 
-Compares the phase 5 ensemble (config E bagged, earlier-game picks as input; train_locked.py) with the phase 2
-ensemble (same config without that input), both with and without the fearless filter, on test (from the members'
-saved probs.npz) and on the Worlds 2026 Main Event (computed here). Phase 2 numbers come from eval_fearless.py.
-The fair comparison is filtered vs filtered: the filter is free, so the new input has to add something beyond it.
+Evaluates a phase that reads earlier-game champions (5, 6, 7 or 8), with and without the fearless filter, on the
+test set and on Worlds 2026, and compares it with the phase 2 ensemble + filter (from results_fearless.json).
+Since the filter costs nothing, the fair comparison is filtered vs filtered.
 
-  python eval_locked.py     -> phase 5: results_locked.json
-  python eval_locked.py 6   -> phase 6 (phase 5 trained longer, train_locked_long.py): results_locked_p6.json
-  python eval_locked.py 7|8 -> phases 7/8 (train_final.py): results_locked_p7|8.json  (7 = the final model)
-If the members' saved probs.npz files are missing (they are not committed), test probabilities are computed from
-the checkpoints instead, so `python eval_locked.py 7` works on a fresh clone and reproduces the README numbers.
-Phases 5/6 were trained on locked.npz, where earlier-game picks are credited via blue_team/red_team (the MAP side);
-phases 7/8 on locked_v2.npz, credited to the team in the draft columns (build_locked.py v2). Each phase is evaluated
-on Worlds the way it was trained.
+Usage:
+  python eval_locked.py       -> phase 5: results_locked.json
+  python eval_locked.py 6     -> phase 6: results_locked_p6.json
+  python eval_locked.py 7     -> phase 7, the final model: results_locked_p7.json
+  python eval_locked.py 8     -> phase 8: results_locked_p8.json
+
+Test-set predictions are read from the models' saved probs.npz files if they exist. Those files are not in the
+repo, so otherwise they are computed from the model checkpoints (about 2 minutes on a CPU). Needs locked.npz
+(phases 5-6) or locked_v2.npz (phases 7-8) from build_locked.py. Each phase is evaluated on Worlds with the same
+kind of earlier-game input it was trained on.
 """
 import glob
 import os

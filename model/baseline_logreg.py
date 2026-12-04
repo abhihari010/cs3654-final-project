@@ -1,15 +1,19 @@
 """
-Multinomial logistic regression baseline, two variants, C chosen on VAL.
+Baseline 2: logistic regression.
 
-  MODE=past  features = multi-hot of champions in slots 0..t-1 (+ one-hot of slot t).
-             A causal / live-draft model.
-  MODE=full  features = multi-hot of champions in the OTHER 19 slots (+ one-hot of slot t).
-             The fair full-context baseline: sees past and future slots, like the MLM's full protocol.
+For each draft slot, predicts the champion from which champions appear elsewhere in the draft. Two versions:
+  past: uses only the champions chosen before this slot (what is known during a live draft);
+  full: uses all other 19 slots (the same information as the transformer's full-context evaluation).
+The input is one yes/no feature per champion ("is this champion already in the draft?") plus which slot is being
+predicted. One model is trained on every (game, slot) pair of the training set. The regularization strength C
+is chosen on the validation set.
 
-Target is slot t's champion. One model is trained on all (game, slot) pairs of TRAIN.
-  python baseline_logreg.py <mode> <C>  -> runs/logreg_<mode>_C<C>/{probs.npz,results.json}
-  python baseline_logreg.py select      -> picks C per mode by val top-1, writes results_logreg_{past,full}.json
-Probs are slot-major (20, N_games, V) float32, the same layout as train_mlm.py's probs.npz.
+Usage:
+  python baseline_logreg.py <past|full> <C>  -> runs/logreg_<mode>_C<C>/ (probs.npz, results.json)
+  python baseline_logreg.py select           -> keeps the best C of each version (by validation top-1)
+                                                -> results_logreg_past.json, results_logreg_full.json
+baseline_logreg_grid.sh runs both steps for a range of C values.
+Saved probabilities have shape (20 slots, games, champions), the same layout as train_mlm.py's probs.npz.
 """
 import glob
 import json

@@ -1,21 +1,16 @@
 """
-Interactive draft recommender: type each champion as it is picked or banned, and see the top
-recommendations for the next slot, in chronological draft order.
+Draft recommender: type each pick or ban as it happens and see the model's top 5 suggestions for the next one.
+The website (web/server.py) uses the same code.
 
-Model: phase 7 ensemble (runs/p7_bagE_lockedv2_long_s1..8, train_final.py): phase 5 trained with a 200-epoch cap, on
-earlier-game picks credited to the team that drafted them (locked_v2.npz):
-config E bagged, which also reads the champions picked in
-earlier games of the series and which of this game's two teams picked them (train_mlm.py LOCKED=1). Softmax
-probabilities are averaged across members, with the current slot and all later slots masked (the causal
-protocol). Champions already in the draft, [NONE] and [MASK] are never recommended; the rest are renormalized.
+It uses the final model: the phase 7 ensemble of 8 transformers in runs/p7_bagE_lockedv2_long_s1..8, which also
+reads the champions picked in earlier games of the series. For the next slot, that slot and all later ones are
+hidden (as in a real draft), the 8 models' probabilities are averaged, champions that can't be chosen are removed
+(already in this draft or, in a fearless series, picked in an earlier game), and the rest are ranked.
+On the test set its first suggestion is right 22.0% of the time in a live draft (frequency baseline: 6.0%).
 
-Fearless filter: in a fearless series, a champion PICKED in an earlier game cannot be picked or banned again
-(0 of 46,220 picks in the data break this). Those champions are also removed before ranking. Test live-draft
-top-1: phase 2 model 16.0%, + filter 19.7%; phase 5 model 20.7%, + filter 21.2%; phase 6 model 21.2%, + filter 21.4%;
-phase 7 model 21.6%, + filter 22.0% (results_fearless.json, results_locked*.json).
-
-  python recommend.py                    interactive series mode; commands:
-                                           none                 skipped ban
+Usage:
+  python recommend.py                    interactive series mode; besides champion names it accepts:
+                                           none                 a skipped ban
                                            undo                 remove the last entry of this game
                                            used blue A, B, ...  champions the team on BLUE in this game picked in
                                            used red A, B, ...   earlier games (or RED); for joining mid-series
@@ -25,8 +20,8 @@ phase 7 model 21.6%, + filter 22.0% (results_fearless.json, results_locked*.json
                                          and asks whether the teams swapped sides
   python recommend.py --replay           list the Worlds 2026 Main Event series available to replay
   python recommend.py --replay <text>    replay the series whose match id contains <text> (e.g. "Semifinals_2"):
-                                         top 5 at every slot vs what was actually played, with and without the filter
-  python recommend.py --check            self-check against the saved validation probabilities
+                                         the top 5 at every slot vs what was actually played; saved to replays/
+  python recommend.py --check            self-test: the models load and reproduce the predictions saved in training
 """
 import difflib
 import json

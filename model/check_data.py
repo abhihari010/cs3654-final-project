@@ -1,4 +1,11 @@
-"""Sanity checks on raw_match_data.csv before any training (step 1)."""
+"""
+Sanity checks on raw_match_data.csv, run before any training. Prints the number of games, duplicate games,
+missing values, every champion name (to spot spelling variants), games per league and tournament, the date and
+patch ranges, and any draft where a champion appears twice. Nothing is written.
+
+Usage:
+  python check_data.py
+"""
 import pandas as pd
 
 pd.set_option("display.width", 200, "display.max_rows", 200)

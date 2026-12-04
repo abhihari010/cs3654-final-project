@@ -1,4 +1,7 @@
-"""Shared evaluation utilities: top-k accuracy for a predicted ranking vs ground truth."""
+"""
+Shared evaluation helpers: top-k accuracy (is the champion actually chosen among the model's k best guesses?)
+and writing a summary section to RESULTS.md.
+"""
 import re
 import numpy as np
 

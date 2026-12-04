@@ -1,7 +1,11 @@
-"""Pull 2026 Spring drafts (LCK/LPL/LEC/LCS) from Leaguepedia Cargo and append to leaguepedia_drafts.csv.
+"""
+Downloads professional draft data from Leaguepedia (the League of Legends esports wiki) through its public query
+API, and appends one row per game to leaguepedia_drafts.csv: the teams, date, patch, result and the 20 picks and
+bans in the order they were made.
 
-usage: python pull_drafts.py list            -> list 2026 tournaments for the 4 leagues
-       python pull_drafts.py pull NAME [NAME..] -> pull those tournaments, append to CSV
+Usage:
+  python pull_drafts.py list                 -> list the 2026 tournaments of the LCK, LPL, LEC and LCS
+  python pull_drafts.py pull NAME [NAME ..]  -> download those tournaments and append them to the CSV
 """
 import json, os, sys, time
 import pandas as pd
