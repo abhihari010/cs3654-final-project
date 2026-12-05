@@ -202,9 +202,6 @@ of 8 (phases 1 and 2). On validation, the config B ensemble was slightly better 
 top-1), and the config E ensemble was clearly better in a live draft (15.9% vs 13.1% top-1). Since the
 recommender is used during live drafts, all later phases build on config E.
 
-A separate run of config B with the two teams and the game patch as extra input (`USE_CONTEXT=1`) scored lower
-than the same configuration without them at every point we compared, so team and patch information is not used.
-
 ### Ensemble
 
 The final model is an ensemble of 8 models trained in the same way, each on a different bootstrap resample of the
@@ -215,18 +212,18 @@ individual model.
 
 To recommend the next pick or ban (`recommend.py`, which the website also uses), the current slot and all later
 slots are masked, and the model receives the draft so far and the champions from earlier games in the series.
-The 8 models' probabilities are averaged. Champions that cannot be chosen are then removed: those already in the
-draft, the special tokens, and in a fearless series any champion picked in an earlier game. The remaining
+The 8 models' probabilities are averaged. Champions that cannot be chosen are then removed, which are those already in the
+draft, the special tokens, and in a fearless series, any champion picked in an earlier game. The remaining
 probabilities are rescaled to sum to 1, and the top 5 are shown.
 
 ### Evaluation
 
 For every test game and each of its 20 slots, we check whether the champion that was actually chosen is the
-model's top suggestion, in its top 3, or in its top 5. In the full-context setting the model sees the other 19
+model's top suggestion, in its top 3, or in its top 5. In the full-context setting, the model sees the other 19
 slots, and in the live-draft setting it only sees the earlier ones. All modeling choices, including the
 configuration, the number of training epochs and the choice of final model, were made on the validation set. Two
-additions were tested and dropped because they lowered validation accuracy: team and patch information
-(`USE_CONTEXT=1`) and each champion's role distribution (phase 8).
+additions were tested and dropped because they lowered validation accuracy, team and patch information
+and each champion's role distribution.
 
 ## Results
 
@@ -263,7 +260,6 @@ files refer to them. Each phase is an ensemble of 8 models.
 | 7 | Phase 6 with each locked champion credited to the team that actually picked it (final model) | `train_final.py` |
 | 8 | Phase 7 + each champion's typical role as input (lowered accuracy, not used) | `train_final.py` |
 
-Configs B and E are described under [Configurations](#configurations).
 
 ## Reproducing the results
 
@@ -323,7 +319,7 @@ are passed as environment variables (for example `OUT=runs/my_run EPOCHS=50 pyth
 
 ## Repository structure
 
-### Data collection and data (repository root)
+### Data collection and data
 
 | File | Description |
 |---|---|
@@ -390,33 +386,9 @@ are passed as environment variables (for example `OUT=runs/my_run EPOCHS=50 pyth
 | `server.py` | FastAPI server that serves the web page and an API built on `recommend.py` |
 | `static/index.html`, `static/app.js`, `static/style.css` | The draft board, series mode and replay viewer |
 
-## Glossary
-
-Terms used in the code and its comments.
-
-| Term | Meaning |
-|---|---|
-| Slot | One of the 20 draft actions, numbered in the order they occur (for example `d07_blue_pick1`). "Blue" and "red" in slot names refer to the team that drafts first and second |
-| Full context | Evaluation setting in which only the predicted slot is hidden, so the model sees the other 19 slots |
-| Live draft / causal | Evaluation setting in which the predicted slot and every later slot are hidden, as during a real draft |
-| Top-k accuracy | How often the champion actually chosen is among the model's k highest-ranked suggestions |
-| MLM | Masked language model, the BERT-style training method of hiding slots and predicting them |
-| Ensemble, member, bagged | An ensemble averages the predicted probabilities of 8 models, each called a member. Bagged means each member was trained on a bootstrap resample |
-| Bootstrap resample | A random sample of the training series drawn with replacement, so each member sees slightly different data |
-| Config B / E | The two best training configurations from the initial comparison (see Configurations) |
-| Phase | One numbered experiment, each an ensemble of 8 models (see Experiment phases). Phase 7 is the final model |
-| Locked champions, earlier-game input | Champions picked in earlier games of the same series, which the final model receives as input |
-| Fearless filter | Removing locked champions from the suggestions, since the rules do not allow them to be picked again |
-| First Selection | A 2026 rule that lets a team choose between drafting first and choosing its side of the map, so the team that drafts first is not always on the blue side |
-| Validation / test set | 10% of the series each. The validation set is used for every design decision, and the test set only for reporting final results |
-| Slot-major | The layout of saved predictions: an array of shape (20 slots, games, champions) |
-| `probs.npz`, `mlm_best.pt`, `results.json` | A trained model's saved predictions, its weights, and its scores |
 
 ## Credits
 
 - Draft, role and team data come from [Leaguepedia](https://lol.fandom.com/), licensed under
   [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - Champion portraits on the website are loaded from Riot Games' Data Dragon.
-- This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone
-  officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are
-  trademarks or registered trademarks of Riot Games, Inc.
