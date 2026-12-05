@@ -20,50 +20,90 @@ that recommends champions during a live draft.
 
 ### Background
 
-League of Legends is a team game in which each of the five players on a team controls one "champion", chosen from
-a pool of more than 160. Before every professional game, the two teams take turns in a draft: each team bans 5
-champions, which neither team may then play, and picks 5 champions for its own players, for 20 actions in a fixed
-order. Teams use the draft to choose champions that work well together and counter their opponent, and to ban the
-champions their opponent plays best. Every game in our dataset is also played under fearless rules: within a
-best-of-3 or best-of-5 series, a champion picked in one game cannot be picked or banned in any later game of that
-series. As a result, each draft also depends on the games that came before it.
+League of Legends is a team-based game in which two teams of five players compete
+against each other, with each player controlling a champion selected from a pool
+of more than 160. Before each professional game, teams participate in a draft,
+taking turns banning and picking champions. Each team bans five champions,
+preventing either team from selecting them, and picks five champions for its own
+players, resulting in 20 draft actions in a fixed order. Teams use the draft to
+build effective champion combinations, counter opposing picks, and prevent
+opponents from playing their strongest champions.
+
+All games in our dataset follow fearless drafting rules. In a best-of-three or
+best-of-five series, a champion picked in one game cannot be picked or banned
+in any subsequent game of that series. This introduces an additional layer of
+complexity, as teams must consider not only the current draft but also the
+champions selected in previous games.
 
 ### Problem
 
-This project asks how accurately the next pick or ban can be predicted from the information available at that
-point in the draft. For each of the 20 draft actions, a model ranks every champion, and we measure how often the
-champion that was actually chosen is ranked first (top-1 accuracy) or appears in the top 3 or top 5. We evaluate
-two settings. In the live-draft setting, the model only sees the actions made so far, as it would during a real
-game. In the full-context setting, it also sees the actions that come afterwards; this setting is easier and
-serves as a reference point.
+The goal of this project is to determine how accurately the next champion pick
+or ban can be predicted using the information available at a given point in the
+draft. For each of the 20 draft actions, the model ranks all champions based on
+their predicted likelihood of being selected. We measure performance using
+top-1, top-3, and top-5 accuracy, which indicate how often the actual champion
+selection appears among the model's highest-ranked predictions.
+
+We evaluate the model under two settings:
+
+- **Live-draft:** The model only has access to the picks and bans that have
+  already occurred, reflecting the conditions of an actual draft.
+- **Full-context:** The model also has access to the actions that occur after
+  the slot being predicted. This provides additional information and serves
+  as a reference point for evaluating the model's performance.
 
 ### Approach
 
-A draft is a short, ordered sequence of champions, in the same way that a sentence is an ordered sequence of
-words. We therefore adapt BERT, a transformer model from natural language processing. During training, some
-actions in a draft are hidden and the model learns to predict them from the rest. We train 8 such models on
-different random resamples of the training data and average their predictions. To account for fearless rules,
-the model also receives the champions used in earlier games of the series as input, and champions that cannot
-legally be chosen are removed from its suggestions.
+A champion draft can be represented as an ordered sequence of champions,
+similar to how a sentence is represented as a sequence of words. Based on
+this similarity, we adapt BERT, a transformer model originally developed for
+natural language processing. During training, we hide certain draft actions
+and train the model to predict the missing champions using the available
+context.
 
-We compare the model against two baselines: suggesting the most frequently chosen champion for each draft action,
-and a logistic regression on the champions already in the draft. The dataset contains 4,622 professional games
-played between January 2025 and October 2026 in the LPL, LCK, LEC, LCP and LCS / LTA leagues and at the MSI,
-Worlds and First Stand international events, collected from Leaguepedia. All design decisions were made on a
-validation set. Results are reported on a held-out test set and on the 2026 World Championship, which took place
-after all of the training data.
+We train eight models on different randomly resampled versions of the
+training data and average their predictions to improve overall performance.
+To account for fearless drafting, we provide the model with information
+about champions picked in earlier games of the series and exclude
+unavailable champions from its predictions.
 
-### Main results
+We compare our model against two baselines:
 
-- In the live-draft setting, the final model's top suggestion is correct 22.0% of the time, and the actual choice
-  is among its top 5 suggestions 56.7% of the time. The frequency baseline reaches 6.0% and 22.1%, and logistic
-  regression reaches 10.7% and 34.7%.
-- Information from earlier games in a series is valuable. Adding those champions as input raised live-draft top-1
-  accuracy from 16.0% to 21.6%, while only removing them from the suggestions reached 19.7%.
-- On the 2026 World Championship, the model reaches 16.8% top-1 and 47.5% top-5 accuracy in the live-draft
-  setting, compared with 3.0% and 15.9% for the frequency baseline.
-- Adding team and patch information, or each champion's usual role, lowered validation accuracy, so the final
-  model does not use them.
+- **Frequency baseline:** Predicts champions based on how frequently they
+  are selected at each draft position.
+- **Logistic regression:** Predicts champions based on the picks and bans
+  already present in the draft.
+
+Our dataset consists of 4,622 professional games collected from Leaguepedia
+between January 2025 and October 2026. It includes games from the LPL, LCK,
+LEC, LCP, and LCS/LTA, as well as international tournaments such as MSI,
+Worlds, and First Stand.
+
+All model design decisions were based on performance on a validation set.
+We report final results on a test set and separately evaluate
+the model on the 2026 World Championship, which took place after all games
+in the training set.
+
+### Main Results
+
+- In the live-draft setting, the final model achieves **22.0% top-1 accuracy
+  and 56.7% top-5 accuracy**, outperforming both the frequency baseline
+  (6.0% and 22.1%) and logistic regression (10.7% and 34.7%).
+
+- Incorporating champions picked in earlier games of a series improves
+  live-draft top-1 accuracy from 16.0% to 21.6%. In comparison, simply
+  excluding unavailable champions from predictions achieves 19.7%,
+  demonstrating the value of providing this information directly to the
+  model.
+
+- On the 2026 World Championship, the model achieves 16.8% top-1 and 47.5%
+  top-5 accuracy in the live-draft setting, compared to 3.0% and 15.9% for
+  the frequency baseline. This demonstrates that the model continues to
+  outperform the baseline on games played after the training period.
+
+- Adding team information, patch information, and champion role
+  information did not improve performance. These features decreased
+  validation accuracy and were therefore excluded from the final model.
 
 ## Running the project
 
