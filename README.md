@@ -56,7 +56,7 @@ We evaluate the model under two settings:
 
 A champion draft can be represented as an ordered sequence of champions,
 similar to how a sentence is represented as a sequence of words. Based on
-this similarity, we adapt BERT, a transformer model originally developed for
+this similarity, we use a modified version of BERT, a transformer model originally developed for
 natural language processing. During training, we hide certain draft actions
 and train the model to predict the missing champions using the available
 context.
