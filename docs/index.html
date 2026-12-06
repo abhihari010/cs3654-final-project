@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting Professional League of Legends Drafts | CS 3654</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #151b24; --line: #2a3442; --text: #e6edf3; --muted: #8b98a8;
+    --blue: #3d8bfd; --blue-dim: rgba(61, 139, 253, .18); --red: #f0524f; --red-dim: rgba(240, 82, 79, .18);
+    --gold: #e9b949;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 0 20px 64px; }
+  header { padding: 56px 0 32px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; }
+  h3 { font-size: 1.05rem; margin: 28px 0 8px; }
+  p, li { color: #cfd8e3; }
+  a { color: var(--blue); }
+  .muted { color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .links a { padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+             color: var(--text); text-decoration: none; font-weight: 600; }
+  .links a:hover { border-color: var(--blue); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 20px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 1.7rem; color: var(--gold); }
+  .stat span { color: var(--muted); font-size: .9rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  tr.final td { font-weight: 700; color: var(--text); }
+  code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  figure { margin: 20px 0; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+
+  /* draft order diagram */
+  .draft { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+  .slot { border-radius: 6px; padding: 6px 2px; text-align: center; font-size: .75rem; line-height: 1.3; border: 1px solid; }
+  .slot b { display: block; font-size: .85rem; }
+  .slot.blue { border-color: var(--blue); background: var(--blue-dim); }
+  .slot.red { border-color: var(--red); background: var(--red-dim); }
+  .slot.ban { border-style: dashed; opacity: .8; }
+
+  /* bar chart: light bar = top-5, solid bar = top-1, scaled so 60% fills the track */
+  .chart { display: grid; gap: 10px; }
+  .row { display: grid; grid-template-columns: 210px 1fr; gap: 12px; align-items: center; font-size: .9rem; }
+  .track { position: relative; height: 26px; margin-right: 90px; background: var(--panel); border-radius: 4px; }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+  .track .t5 { background: var(--blue-dim); border: 1px solid var(--blue); }
+  .track .t1 { background: var(--blue); }
+  .track span { position: absolute; right: -84px; top: 3px; color: var(--muted); font-size: .8rem; }
+  .legend { display: flex; gap: 18px; color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; gap: 4px; } .draft { grid-template-columns: repeat(5, 1fr); } }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- Title, team and links to the deliverables -->
+<header>
+  <h1>Predicting Professional League of Legends Drafts</h1>
+  <p class="muted">CS 3654 final project, Fall 2026 &middot; Abhishek Hari, Chris Danh, Brandon Tran</p>
+  <p>A transformer model that predicts the next pick or ban in professional League of Legends drafts, with a
+     website that recommends champions during a live draft.</p>
+  <div class="links">
+    <a href="https://github.com/abhihari010/cs3654-final-project">Code (GitHub)</a>
+    <!-- TODO: replace # with the links to the paper, slides and demo video -->
+    <a href="#">Paper (PDF)</a>
+    <a href="#">Presentation slides</a>
+    <a href="#demo">Demo video</a>
+  </div>
+</header>
+
+<!-- Project description -->
+<h2>Overview</h2>
+<p>League of Legends is a team game in which each of the five players on a team controls one champion, chosen
+   from a pool of more than 160. Before every professional game, the two teams take turns in a draft: each team
+   bans 5 champions, which neither team may then play, and picks 5 champions for its own players, for 20 actions
+   in a fixed order. Teams use the draft to choose champions that work well together, to counter their opponent,
+   and to ban the champions their opponent plays best.</p>
+<p>Every game in our dataset is also played under fearless rules: within a best-of-3 or best-of-5 series, a
+   champion picked in one game cannot be picked or banned in any later game of that series. Each draft therefore
+   also depends on the games that came before it.</p>
+<p>We ask how accurately the next pick or ban can be predicted from the information available at that point in
+   the draft. For each of the 20 actions, a model ranks every champion, and we measure how often the champion that
+   was actually chosen is ranked first (top-1 accuracy) or appears in the top 3 or top 5.</p>
+
+<figure>
+  <div class="draft">
+    <div class="slot blue ban"><b>1</b>Ban</div><div class="slot red ban"><b>2</b>Ban</div>
+    <div class="slot blue ban"><b>3</b>Ban</div><div class="slot red ban"><b>4</b>Ban</div>
+    <div class="slot blue ban"><b>5</b>Ban</div><div class="slot red ban"><b>6</b>Ban</div>
+    <div class="slot blue"><b>7</b>Pick</div><div class="slot red"><b>8</b>Pick</div>
+    <div class="slot red"><b>9</b>Pick</div><div class="slot blue"><b>10</b>Pick</div>
+    <div class="slot blue"><b>11</b>Pick</div><div class="slot red"><b>12</b>Pick</div>
+    <div class="slot red ban"><b>13</b>Ban</div><div class="slot blue ban"><b>14</b>Ban</div>
+    <div class="slot red ban"><b>15</b>Ban</div><div class="slot blue ban"><b>16</b>Ban</div>
+    <div class="slot red"><b>17</b>Pick</div><div class="slot blue"><b>18</b>Pick</div>
+    <div class="slot blue"><b>19</b>Pick</div><div class="slot red"><b>20</b>Pick</div>
+  </div>
+  <figcaption>The 20 draft actions in order. Blue is the team that drafts first, red the team that drafts second;
+    dashed boxes are bans.</figcaption>
+</figure>
+
+<div class="stats">
+  <div class="stat"><b>4,622</b><span>professional games, Jan 2025 to Oct 2026</span></div>
+  <div class="stat"><b>165</b><span>champions in the data</span></div>
+  <div class="stat"><b>22.0%</b><span>live-draft top-1 accuracy (final model)</span></div>
+  <div class="stat"><b>56.7%</b><span>live-draft top-5 accuracy (final model)</span></div>
+</div>
+
+<!-- Methodology -->
+<h2>Methodology</h2>
+
+<h3>Data</h3>
+<p>The dataset contains 4,622 professional games played between January 2025 and October 2026 in the LPL, LCK,
+   LEC, LCP and LCS / LTA leagues and at the MSI, Worlds and First Stand international events, collected from
+   Leaguepedia. Each game is stored as its 20 draft actions in order. The data is split 80/10/10 by series rather
+   than by game (3,713 training, 446 validation and 463 test games), so the model is never evaluated on a series
+   it was trained on. The 72 games of the 2026 World Championship, played after all of the training data, are
+   kept as a second test set.</p>
+
+<h3>Model</h3>
+<p>A draft is a short, ordered sequence of champions, in the same way that a sentence is an ordered sequence of
+   words. We therefore adapt BERT, a transformer model from natural language processing. During training, some
+   actions in a draft are hidden and the model learns to predict them from the rest. The model is small: 4 layers,
+   128-dimensional embeddings and 4 attention heads, about 590,000 parameters.</p>
+<p>Half of the training examples hide a few random actions, and the other half hide one action and every action
+   after it, so the model practices the live-draft setting directly. This "mixed masking" came out of a comparison
+   of five training configurations on the validation set.</p>
+
+<h3>Ensemble and fearless rules</h3>
+<p>We train 8 models on different bootstrap resamples of the training series and average their predicted
+   probabilities. To account for fearless rules, the model also receives the champions picked in earlier games of
+   the series as up to 40 extra input tokens, each marked with the team that picked it. When making a
+   recommendation, champions that cannot legally be chosen (already in the draft, or used earlier in the series)
+   are removed from the suggestions.</p>
+
+<h3>Evaluation</h3>
+<p>We evaluate two settings. In the <b>live-draft</b> setting the model only sees the actions made so far, as
+   during a real game. In the <b>full-context</b> setting it also sees the actions that come afterwards; this is
+   easier and serves as a reference point. We compare against two baselines: suggesting the most frequently chosen
+   champion for each action, and a logistic regression on the champions already in the draft. All design decisions
+   were made on the validation set, and the test set was used only for the final results.</p>
+
+<!-- Results -->
+<h2>Results</h2>
+<p>Test set of 463 games. Each cell shows top-1 / top-3 / top-5 accuracy in %.</p>
+<table>
+  <tr><th>Model</th><th>Full context</th><th>Live draft</th></tr>
+  <tr><td>Frequency (most-picked champion)</td><td>6.0 / 14.7 / 22.1</td><td>6.0 / 14.7 / 22.1</td></tr>
+  <tr><td>Logistic regression</td><td>19.6 / 36.7 / 46.8</td><td>10.7 / 24.5 / 34.7</td></tr>
+  <tr><td>Transformer, ensemble of 8</td><td>30.5 / 52.7 / 64.1</td><td>16.0 / 33.9 / 46.6</td></tr>
+  <tr><td>+ earlier games of the series as input</td><td>42.4 / 62.8 / 72.4</td><td>21.6 / 42.5 / 55.1</td></tr>
+  <tr class="final"><td>+ fearless filter (final model)</td><td>43.3 / 64.6 / 74.4</td><td>22.0 / 43.8 / 56.7</td></tr>
+</table>
+
+<figure>
+  <!-- bar widths are value / 60 * 100 -->
+  <div class="chart">
+    <div class="row">Frequency<div class="track"><i class="t5" style="width:36.8%"></i><i class="t1" style="width:10.0%"></i><span>6.0 / 22.1</span></div></div>
+    <div class="row">Logistic regression<div class="track"><i class="t5" style="width:57.8%"></i><i class="t1" style="width:17.8%"></i><span>10.7 / 34.7</span></div></div>
+    <div class="row">Transformer ensemble<div class="track"><i class="t5" style="width:77.7%"></i><i class="t1" style="width:26.7%"></i><span>16.0 / 46.6</span></div></div>
+    <div class="row">+ earlier games as input<div class="track"><i class="t5" style="width:91.8%"></i><i class="t1" style="width:36.0%"></i><span>21.6 / 55.1</span></div></div>
+    <div class="row"><b>Final model</b><div class="track"><i class="t5" style="width:94.5%"></i><i class="t1" style="width:36.7%"></i><span>22.0 / 56.7</span></div></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Top-1</span><span><i style="background:var(--blue-dim);border:1px solid var(--blue)"></i>Top-5</span></div>
+  <figcaption>Live-draft accuracy on the test set (%).</figcaption>
+</figure>
+
+<h3>Findings</h3>
+<ul>
+  <li>The transformer ensemble clearly beats both baselines. In the live-draft setting its top suggestion is
+      correct almost four times as often as the frequency baseline's.</li>
+  <li>Information from earlier games in a series is valuable. Giving those champions to the model as input raised
+      live-draft top-1 accuracy from 16.0% to 21.6%, while only removing them from the suggestions reached 19.7%.</li>
+  <li>On the 2026 World Championship, the final model reaches 16.8% top-1 and 47.5% top-5 accuracy in the
+      live-draft setting, compared with 3.0% and 15.9% for the frequency baseline.</li>
+  <li>Adding team and patch information, or each champion's usual role, lowered validation accuracy, so the final
+      model does not use them.</li>
+</ul>
+
+<!-- Demo -->
+<h2 id="demo">Demo</h2>
+<!-- TODO: paste the YouTube embed here, e.g.
+<iframe width="100%" height="460" src="https://www.youtube.com/embed/VIDEO_ID" allowfullscreen></iframe> -->
+<p class="muted">Demo video coming soon.</p>
+<p>The website has a live draft mode, a series mode that greys out champions used earlier in a fearless series,
+   and a replay mode that steps through 2026 World Championship games and shows the model's top 5 next to what
+   the professional team actually chose. To run it locally:</p>
+<pre><code>git clone https://github.com/abhihari010/cs3654-final-project
+cd cs3654-final-project
+pip install -r requirements.txt
+python web/server.py     # then open http://127.0.0.1:8000</code></pre>
+<p>The trained model is included in the repository, so no training is needed. See the
+   <a href="https://github.com/abhihari010/cs3654-final-project#readme">README</a> for full details and
+   instructions for reproducing every result.</p>
+
+<footer>
+  Draft data from <a href="https://lol.fandom.com/">Leaguepedia</a> (CC BY-SA 3.0). This project isn't endorsed by
+  Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or
+  managing Riot Games properties.
+</footer>
+
+</main>
+</body>
+</html>
