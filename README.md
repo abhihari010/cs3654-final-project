@@ -20,50 +20,90 @@ that recommends champions during a live draft.
 
 ### Background
 
-League of Legends is a team game in which each of the five players on a team controls one "champion", chosen from
-a pool of more than 160. Before every professional game, the two teams take turns in a draft: each team bans 5
-champions, which neither team may then play, and picks 5 champions for its own players, for 20 actions in a fixed
-order. Teams use the draft to choose champions that work well together and counter their opponent, and to ban the
-champions their opponent plays best. Every game in our dataset is also played under fearless rules: within a
-best-of-3 or best-of-5 series, a champion picked in one game cannot be picked or banned in any later game of that
-series. As a result, each draft also depends on the games that came before it.
+League of Legends is a team-based game in which two teams of five players compete
+against each other, with each player controlling a champion selected from a pool
+of more than 160. Before each professional game, teams participate in a draft,
+taking turns banning and picking champions. Each team bans five champions,
+preventing either team from selecting them, and picks five champions for its own
+players, resulting in 20 draft actions in a fixed order. Teams use the draft to
+build effective champion combinations, counter opposing picks, and prevent
+opponents from playing their strongest champions.
+
+All games in our dataset follow fearless drafting rules. In a best-of-three or
+best-of-five series, a champion picked in one game cannot be picked or banned
+in any subsequent game of that series. This introduces an additional layer of
+complexity, as teams must consider not only the current draft but also the
+champions selected in previous games.
 
 ### Problem
 
-This project asks how accurately the next pick or ban can be predicted from the information available at that
-point in the draft. For each of the 20 draft actions, a model ranks every champion, and we measure how often the
-champion that was actually chosen is ranked first (top-1 accuracy) or appears in the top 3 or top 5. We evaluate
-two settings. In the live-draft setting, the model only sees the actions made so far, as it would during a real
-game. In the full-context setting, it also sees the actions that come afterwards; this setting is easier and
-serves as a reference point.
+The goal of this project is to determine how accurately the next champion pick
+or ban can be predicted using the information available at a given point in the
+draft. For each of the 20 draft actions, the model ranks all champions based on
+their predicted likelihood of being selected. We measure performance using
+top-1, top-3, and top-5 accuracy, which indicate how often the actual champion
+selection appears among the model's highest-ranked predictions.
+
+We evaluate the model under two settings:
+
+- **Live-draft:** The model only has access to the picks and bans that have
+  already occurred, reflecting the conditions of an actual draft.
+- **Full-context:** The model also has access to the actions that occur after
+  the slot being predicted. This provides additional information and serves
+  as a reference point for evaluating the model's performance.
 
 ### Approach
 
-A draft is a short, ordered sequence of champions, in the same way that a sentence is an ordered sequence of
-words. We therefore adapt BERT, a transformer model from natural language processing. During training, some
-actions in a draft are hidden and the model learns to predict them from the rest. We train 8 such models on
-different random resamples of the training data and average their predictions. To account for fearless rules,
-the model also receives the champions used in earlier games of the series as input, and champions that cannot
-legally be chosen are removed from its suggestions.
+A champion draft can be represented as an ordered sequence of champions,
+similar to how a sentence is represented as a sequence of words. Based on
+this similarity, we adapt BERT, a transformer model originally developed for
+natural language processing. During training, we hide certain draft actions
+and train the model to predict the missing champions using the available
+context.
 
-We compare the model against two baselines: suggesting the most frequently chosen champion for each draft action,
-and a logistic regression on the champions already in the draft. The dataset contains 4,622 professional games
-played between January 2025 and October 2026 in the LPL, LCK, LEC, LCP and LCS / LTA leagues and at the MSI,
-Worlds and First Stand international events, collected from Leaguepedia. All design decisions were made on a
-validation set. Results are reported on a held-out test set and on the 2026 World Championship, which took place
-after all of the training data.
+We train eight models on different randomly resampled versions of the
+training data and average their predictions to improve overall performance.
+To account for fearless drafting, we provide the model with information
+about champions picked in earlier games of the series and exclude
+unavailable champions from its predictions.
 
-### Main results
+We compare our model against two baselines:
 
-- In the live-draft setting, the final model's top suggestion is correct 22.0% of the time, and the actual choice
-  is among its top 5 suggestions 56.7% of the time. The frequency baseline reaches 6.0% and 22.1%, and logistic
-  regression reaches 10.7% and 34.7%.
-- Information from earlier games in a series is valuable. Adding those champions as input raised live-draft top-1
-  accuracy from 16.0% to 21.6%, while only removing them from the suggestions reached 19.7%.
-- On the 2026 World Championship, the model reaches 16.8% top-1 and 47.5% top-5 accuracy in the live-draft
-  setting, compared with 3.0% and 15.9% for the frequency baseline.
-- Adding team and patch information, or each champion's usual role, lowered validation accuracy, so the final
-  model does not use them.
+- **Frequency baseline:** Predicts champions based on how frequently they
+  are selected at each draft position.
+- **Logistic regression:** Predicts champions based on the picks and bans
+  already present in the draft.
+
+Our dataset consists of 4,622 professional games collected from Leaguepedia
+between January 2025 and October 2026. It includes games from the LPL, LCK,
+LEC, LCP, and LCS/LTA, as well as international tournaments such as MSI,
+Worlds, and First Stand.
+
+All model design decisions were based on performance on a validation set.
+We report final results on a test set and separately evaluate
+the model on the 2026 World Championship, which took place after all games
+in the training set.
+
+### Main Results
+
+- In the live-draft setting, the final model achieves **22.0% top-1 accuracy
+  and 56.7% top-5 accuracy**, outperforming both the frequency baseline
+  (6.0% and 22.1%) and logistic regression (10.7% and 34.7%).
+
+- Incorporating champions picked in earlier games of a series improves
+  live-draft top-1 accuracy from 16.0% to 21.6%. In comparison, simply
+  excluding unavailable champions from predictions achieves 19.7%,
+  demonstrating the value of providing this information directly to the
+  model.
+
+- On the 2026 World Championship, the model achieves 16.8% top-1 and 47.5%
+  top-5 accuracy in the live-draft setting, compared to 3.0% and 15.9% for
+  the frequency baseline. This demonstrates that the model continues to
+  outperform the baseline on games played after the training period.
+
+- Adding team information, patch information, and champion role
+  information did not improve performance. These features decreased
+  validation accuracy and were therefore excluded from the final model.
 
 ## Running the project
 
@@ -162,9 +202,6 @@ of 8 (phases 1 and 2). On validation, the config B ensemble was slightly better 
 top-1), and the config E ensemble was clearly better in a live draft (15.9% vs 13.1% top-1). Since the
 recommender is used during live drafts, all later phases build on config E.
 
-A separate run of config B with the two teams and the game patch as extra input (`USE_CONTEXT=1`) scored lower
-than the same configuration without them at every point we compared, so team and patch information is not used.
-
 ### Ensemble
 
 The final model is an ensemble of 8 models trained in the same way, each on a different bootstrap resample of the
@@ -175,18 +212,18 @@ individual model.
 
 To recommend the next pick or ban (`recommend.py`, which the website also uses), the current slot and all later
 slots are masked, and the model receives the draft so far and the champions from earlier games in the series.
-The 8 models' probabilities are averaged. Champions that cannot be chosen are then removed: those already in the
-draft, the special tokens, and in a fearless series any champion picked in an earlier game. The remaining
+The 8 models' probabilities are averaged. Champions that cannot be chosen are then removed, which are those already in the
+draft, the special tokens, and in a fearless series, any champion picked in an earlier game. The remaining
 probabilities are rescaled to sum to 1, and the top 5 are shown.
 
 ### Evaluation
 
 For every test game and each of its 20 slots, we check whether the champion that was actually chosen is the
-model's top suggestion, in its top 3, or in its top 5. In the full-context setting the model sees the other 19
+model's top suggestion, in its top 3, or in its top 5. In the full-context setting, the model sees the other 19
 slots, and in the live-draft setting it only sees the earlier ones. All modeling choices, including the
 configuration, the number of training epochs and the choice of final model, were made on the validation set. Two
-additions were tested and dropped because they lowered validation accuracy: team and patch information
-(`USE_CONTEXT=1`) and each champion's role distribution (phase 8).
+additions were tested and dropped because they lowered validation accuracy, team and patch information
+and each champion's role distribution.
 
 ## Results
 
@@ -223,7 +260,6 @@ files refer to them. Each phase is an ensemble of 8 models.
 | 7 | Phase 6 with each locked champion credited to the team that actually picked it (final model) | `train_final.py` |
 | 8 | Phase 7 + each champion's typical role as input (lowered accuracy, not used) | `train_final.py` |
 
-Configs B and E are described under [Configurations](#configurations).
 
 ## Reproducing the results
 
@@ -283,7 +319,7 @@ are passed as environment variables (for example `OUT=runs/my_run EPOCHS=50 pyth
 
 ## Repository structure
 
-### Data collection and data (repository root)
+### Data collection and data
 
 | File | Description |
 |---|---|
@@ -350,33 +386,9 @@ are passed as environment variables (for example `OUT=runs/my_run EPOCHS=50 pyth
 | `server.py` | FastAPI server that serves the web page and an API built on `recommend.py` |
 | `static/index.html`, `static/app.js`, `static/style.css` | The draft board, series mode and replay viewer |
 
-## Glossary
-
-Terms used in the code and its comments.
-
-| Term | Meaning |
-|---|---|
-| Slot | One of the 20 draft actions, numbered in the order they occur (for example `d07_blue_pick1`). "Blue" and "red" in slot names refer to the team that drafts first and second |
-| Full context | Evaluation setting in which only the predicted slot is hidden, so the model sees the other 19 slots |
-| Live draft / causal | Evaluation setting in which the predicted slot and every later slot are hidden, as during a real draft |
-| Top-k accuracy | How often the champion actually chosen is among the model's k highest-ranked suggestions |
-| MLM | Masked language model, the BERT-style training method of hiding slots and predicting them |
-| Ensemble, member, bagged | An ensemble averages the predicted probabilities of 8 models, each called a member. Bagged means each member was trained on a bootstrap resample |
-| Bootstrap resample | A random sample of the training series drawn with replacement, so each member sees slightly different data |
-| Config B / E | The two best training configurations from the initial comparison (see Configurations) |
-| Phase | One numbered experiment, each an ensemble of 8 models (see Experiment phases). Phase 7 is the final model |
-| Locked champions, earlier-game input | Champions picked in earlier games of the same series, which the final model receives as input |
-| Fearless filter | Removing locked champions from the suggestions, since the rules do not allow them to be picked again |
-| First Selection | A 2026 rule that lets a team choose between drafting first and choosing its side of the map, so the team that drafts first is not always on the blue side |
-| Validation / test set | 10% of the series each. The validation set is used for every design decision, and the test set only for reporting final results |
-| Slot-major | The layout of saved predictions: an array of shape (20 slots, games, champions) |
-| `probs.npz`, `mlm_best.pt`, `results.json` | A trained model's saved predictions, its weights, and its scores |
 
 ## Credits
 
 - Draft, role and team data come from [Leaguepedia](https://lol.fandom.com/), licensed under
   [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - Champion portraits on the website are loaded from Riot Games' Data Dragon.
-- This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone
-  officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are
-  trademarks or registered trademarks of Riot Games, Inc.
